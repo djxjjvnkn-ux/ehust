@@ -1,0 +1,26 @@
+name: eHUSTv2
+options:
+  bundleIdPrefix: vn.hust.personal
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  eHUSTv2:
+    type: application
+    platform: iOS
+    sources:
+      - path: eHUSTv2
+        excludes:
+          - web/**
+          - Info.plist
+      - path: eHUSTv2/web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_FILE: eHUSTv2/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: vn.hust.personal.ehustv2
+        PRODUCT_NAME: eHUSTv2
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"

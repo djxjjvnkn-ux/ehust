@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>eHUST v2 — HK 2026.2</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="eHUST v2" />
+  <meta name="theme-color" content="#B91C1C" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --hust-red: #B91C1C;
+      --hust-red-dark: #991B1B;
+      --hust-red-bright: #DC2626;
+      --hust-pink: #FDECEC;
+      --navy: #1B2438;
+      --teal: #0F766E;
+      --teal-bg: #CCFBF1;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Splash Screen (matches eHUST 70 nam 1956-2026 video) */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(180deg, #B91C1C 0%, #DC2626 55%, #EA580C 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      animation: popIn 0.5s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .splash-sub { font-size: 13px; letter-spacing: 1.4px; opacity: 0.9; margin-top: 10px; font-weight: 600; }
+
+    /* Shell layout (Mobile first, Desktop sidebar >= 900px) */
+    .app-shell { display: flex; min-height: 100vh; }
+    .desktop-sidebar {
+      display: none; width: 256px; flex-shrink: 0;
+      background: #fff; border-right: 1px solid var(--border);
+      flex-direction: column; position: sticky; top: 0; height: 100vh;
+    }
+    .main-area {
+      flex: 1; min-width: 0; display: flex; flex-direction: column;
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    /* Crimson Top Header */
+    .top-header {
+      background: linear-gradient(135deg, #A9121B 0%, #C81E1E 60%, #DC2626 100%);
+      color: #fff;
+      padding: calc(12px + var(--safe-top)) 16px 14px 16px;
+      position: sticky; top: 0; z-index: 40;
+      box-shadow: 0 2px 10px rgba(153,27,27,0.18);
+    }
+    .header-home { padding-bottom: 44px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hust-badge {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.32);
+      border-radius: 10px; padding: 4px 8px; text-align: center; line-height: 1.05; flex-shrink: 0;
+    }
+    .hust-badge .big70 { font-size: 17px; font-weight: 900; letter-spacing: -0.5px; }
+    .hust-badge .yr { font-size: 8px; opacity: 0.9; font-weight: 700; display: block; }
+    .brand-txt h1 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .brand-txt p { margin: 0; font-size: 11px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.16); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; font-size: 17px;
+    }
+    .icon-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.26); }
+    .page-title { font-size: 17px; font-weight: 700; margin: 0; text-align: center; flex: 1; }
+
+    /* Content container */
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 12px 14px; }
+    .home-overlap { margin-top: -34px; position: relative; z-index: 45; }
+
+    /* Cards */
+    .card {
+      background: var(--card); border-radius: 16px; padding: 14px;
+      box-shadow: 0 2px 10px rgba(17,24,39,0.05); margin-bottom: 12px;
+      border: 1px solid rgba(229,231,235,0.7);
+    }
+    .student-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+      color: var(--navy); font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .student-info h2 { margin: 0 0 2px; font-size: 15px; font-weight: 800; color: var(--navy); }
+    .student-info .sub { font-size: 12.5px; color: #374151; margin: 0; }
+    .student-info .meta { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+    /* Week Header inside Card */
+    .week-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .week-card-head h3 { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--navy); }
+    .week-card-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--hust-red); font-weight: 600; }
+
+    /* Day-of-week Strip (Mo..Su, NO dates!) */
+    .day-strip {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+      text-align: center; padding: 6px 0 4px;
+    }
+    .day-btn {
+      border: none; background: transparent; padding: 6px 2px; border-radius: 12px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: background 0.15s;
+    }
+    .day-btn .en { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .day-btn .vi {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13.5px; font-weight: 700; color: var(--text);
+    }
+    .day-btn.active .vi { background: var(--navy); color: #fff; box-shadow: 0 3px 8px rgba(27,36,56,0.28); }
+    .day-btn.off-day .vi { color: var(--teal); }
+    .day-btn.active.off-day .vi { background: var(--teal); color: #fff; }
+    .dots { display: flex; gap: 3px; height: 6px; align-items: center; justify-content: center; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; }
+    .dot-off { background: var(--hust-red); }
+    .dot-aud { background: var(--teal); }
+    .dot-flx { background: #D97706; }
+
+    /* Home Quick Grid */
+    .section-title { font-size: 14.5px; font-weight: 800; color: var(--navy); margin: 0 0 12px; }
+    .icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .grid-item {
+      border: none; background: transparent; padding: 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .grid-ico {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--hust-pink); color: var(--hust-red);
+      display: flex; align-items: center; justify-content: center; font-size: 21px;
+    }
+    .grid-item span { font-size: 11.5px; color: #374151; font-weight: 600; line-height: 1.25; }
+
+    /* Top Segmented Tabs (like real eHUST) */
+    .seg-tabs {
+      background: #fff; display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); position: sticky; top: calc(58px + var(--safe-top)); z-index: 35;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 12px 6px;
+      font-size: 13.5px; font-weight: 600; color: var(--muted);
+      cursor: pointer; border-bottom: 2.5px solid transparent; transition: all 0.15s;
+    }
+    .seg-btn.active { color: var(--hust-red); border-bottom-color: var(--hust-red); font-weight: 700; }
+
+    /* Week Selector Bar */
+    .week-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .week-nav-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--navy); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .week-select {
+      flex: 1; max-width: 240px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; padding: 0 12px;
+      font-size: 14px; font-weight: 700; color: var(--navy); text-align: center;
+    }
+    .filter-row {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: #374151;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--hust-red); color: #fff; border-color: var(--hust-red); }
+    .chip-teal.active { background: var(--teal); border-color: var(--teal); }
+    .chip-amber.active { background: #D97706; border-color: #D97706; }
+
+    /* Summary Line */
+    .summary-line {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 700; color: var(--navy); margin: 10px 2px 8px;
+    }
+    .summary-badge {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: #E5E7EB; color: #374151; font-weight: 700;
+    }
+
+    /* EXACT eHUST Class Card */
+    .class-card {
+      background: #fff; border-radius: 14px; border: 1px solid var(--border);
+      display: flex; overflow: hidden; margin-bottom: 10px; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03); transition: transform 0.12s, box-shadow 0.12s;
+      position: relative;
+    }
+    .class-card:active { transform: scale(0.99); }
+    .class-card:hover { box-shadow: 0 4px 14px rgba(17,24,39,0.08); }
+    .card-stripe { width: 4px; flex-shrink: 0; }
+    .stripe-TN { background: #B91C1C; }
+    .stripe-CORE { background: #1D4ED8; }
+    .stripe-PE { background: #475569; }
+    .stripe-AUDIT_FIXED { background: #0F766E; }
+    .stripe-FLEX_TOP { background: #D97706; }
+    .stripe-FLEX { background: #9CA3AF; }
+
+    .time-col {
+      width: 76px; flex-shrink: 0; padding: 12px 6px;
+      border-right: 1px solid #F1F5F9;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      background: #FAFAFB;
+    }
+    .time-col .t { font-size: 14px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+    .prio-pill {
+      margin-top: 4px; font-size: 10.5px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px;
+    }
+    .prio-tn { background: #FEE2E2; color: #991B1B; }
+    .prio-core { background: #DBEAFE; color: #1E40AF; }
+    .prio-pe { background: #E2E8F0; color: #334155; }
+    .prio-aud { background: #CCFBF1; color: #115E59; }
+    .prio-flx { background: #FEF3C7; color: #92400E; }
+
+    .info-col { flex: 1; min-width: 0; padding: 11px 12px; }
+    .class-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+    .class-title { font-size: 14.2px; font-weight: 800; color: #111827; line-height: 1.3; margin: 0; }
+    .att-badge {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+    }
+    .att-done { background: #DCFCE7; color: #166534; }
+    .att-miss { background: #FEE2E2; color: #991B1B; }
+
+    .meta-row {
+      display: flex; align-items: flex-start; gap: 6px;
+      font-size: 12.3px; color: #4B5563; line-height: 1.38; margin-bottom: 3px;
+    }
+    .meta-row .ico { width: 15px; text-align: center; flex-shrink: 0; opacity: 0.78; }
+    .tags-inline { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .tag {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: #F3F4F6; color: #374151;
+    }
+    .tag-blend { background: #EDE9FE; color: #5B21B6; }
+    .tag-tn { background: #FEE2E2; color: #991B1B; }
+    .tag-aud { background: #CCFBF1; color: #0F766E; }
+    .tag-flx { background: #FEF3C7; color: #B45309; }
+
+    /* Weekly Grid View (great on Laptop .exe!) */
+    .week-grid-wrap { overflow-x: auto; padding-bottom: 8px; }
+    .week-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 8px;
+    }
+    .wg-col { background: #fff; border-radius: 12px; border: 1px solid var(--border); padding: 8px; min-height: 220px; }
+    .wg-col.off { background: #F8FAFC; }
+    .wg-head {
+      text-align: center; font-weight: 800; font-size: 13px; color: var(--navy);
+      padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .wg-item {
+      border-radius: 8px; padding: 7px; margin-bottom: 6px; cursor: pointer;
+      border-left: 3.5px solid var(--hust-red); background: #F9FAFB; font-size: 11.5px;
+    }
+    .wg-item .wt { font-weight: 800; color: var(--navy); font-size: 11px; }
+    .wg-item .wn { font-weight: 700; color: #111827; margin: 2px 0; line-height: 1.25; }
+    .wg-item .wr { color: var(--muted); font-size: 10.5px; }
+
+    /* Rotating Lab Matrix Table */
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--border); padding: 7px 6px; text-align: left;
+    }
+    .matrix-table th { background: var(--navy); color: #fff; font-weight: 700; font-size: 11.5px; }
+    .matrix-table tr.cur-wk { background: #FEF2F2; }
+    .pill-mini { display: inline-block; padding: 2px 6px; border-radius: 5px; font-weight: 700; font-size: 11px; }
+
+    /* Bottom Floating Nav (Mobile) */
+    .bottom-nav-wrap {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      padding: 8px 14px calc(10px + var(--safe-bottom));
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      pointer-events: none;
+    }
+    .bottom-pill {
+      pointer-events: auto; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(229,231,235,0.9); border-radius: 999px;
+      padding: 5px 8px; display: flex; gap: 4px;
+      box-shadow: 0 8px 24px rgba(17,24,39,0.12);
+    }
+    .nav-item {
+      border: none; background: transparent; border-radius: 999px;
+      padding: 7px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; color: #4B5563; font-size: 11px; font-weight: 600;
+    }
+    .nav-item.active { background: var(--hust-pink); color: var(--hust-red); font-weight: 800; }
+    .nav-item .ni { font-size: 17px; line-height: 1; }
+    .fab-btn {
+      pointer-events: auto; width: 48px; height: 48px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #B91C1C, #DC2626); color: #fff;
+      font-size: 20px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(185,28,28,0.35); cursor: pointer;
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(17,24,39,0.52);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+      border-top-left-radius: 20px; border-top-right-radius: 20px;
+      padding: 16px 18px calc(22px + var(--safe-bottom));
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    }
+    .modal-handle { width: 40px; height: 4px; border-radius: 2px; background: #D1D5DB; margin: 0 auto 12px; }
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .kv-box { background: #F9FAFB; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .kv-box .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kv-box .v { font-size: 13px; color: var(--navy); font-weight: 700; margin-top: 2px; }
+
+    .form-group { margin: 10px 0; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+    .form-input {
+      width: 100%; border: 1px solid #D1D5DB; border-radius: 10px; padding: 9px 11px;
+      font-size: 13.5px; font-family: inherit;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-size: 13.5px;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--hust-red); color: #fff; }
+    .btn-secondary { background: #F3F4F6; color: var(--navy); border: 1px solid var(--border); }
+    .btn-teal { background: var(--teal); color: #fff; }
+
+    .wk-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .wk-chip {
+      border: 1px solid var(--border); background: #fff; color: #374151;
+      border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .wk-chip.present { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .wk-chip.absent { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+
+    .empty-state {
+      text-align: center; padding: 34px 16px; color: var(--muted);
+      background: #fff; border-radius: 14px; border: 1px dashed #D1D5DB;
+    }
+    .toast {
+      position: fixed; bottom: calc(86px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Desktop enhancements (>= 900px — inside Windows eHUST_v2.exe) */
+    @media (min-width: 900px) {
+      .desktop-sidebar { display: flex; }
+      .bottom-nav-wrap { display: none; }
+      .main-area { padding-bottom: 24px; }
+      .modal-backdrop { align-items: center; }
+      .modal-sheet { border-radius: 18px; padding-bottom: 20px; }
+      .sb-head {
+        background: linear-gradient(135deg, #A9121B, #DC2626);
+        color: #fff; padding: 18px 16px;
+      }
+      .sb-head .t1 { font-size: 17px; font-weight: 900; }
+      .sb-head .t2 { font-size: 11.5px; opacity: 0.9; margin-top: 2px; }
+      .sb-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+      .sb-btn {
+        border: none; background: transparent; border-radius: 10px; padding: 10px 12px;
+        text-align: left; font-size: 13.5px; font-weight: 700; color: #374151;
+        cursor: pointer; display: flex; align-items: center; gap: 10px;
+      }
+      .sb-btn:hover { background: #F3F4F6; }
+      .sb-btn.active { background: var(--hust-pink); color: var(--hust-red); }
+      .sb-foot {
+        padding: 12px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-logo">
+      <svg width="128" height="128" viewBox="0 0 128 128" fill="none">
+        <rect x="6" y="6" width="116" height="116" rx="26" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+        <path d="M26 36 H62 L40 82" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="82" cy="57" r="21" stroke="#FFFFFF" stroke-width="7"/>
+        <text x="82" y="54" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="sans-serif">1956</text>
+        <text x="82" y="67" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="sans-serif">2026</text>
+        <text x="64" y="106" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900" letter-spacing="1.5" font-family="sans-serif">eHUST</text>
+      </svg>
+      <div class="splash-sub">70 NĂM ĐẠI HỌC BÁCH KHOA HÀ NỘI • HK 2026.2</div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar (Visible on Windows Laptop .exe) -->
+    <aside class="desktop-sidebar">
+      <div class="sb-head">
+        <div class="t1">70 HUST • eHUST v2</div>
+        <div class="t2">NGUYỄN HỮU THẮNG • 202417553</div>
+        <div class="t2">Cơ điện tử 01-K69 • HK 2026.2</div>
+      </div>
+      <div class="sb-nav">
+        <button class="sb-btn active" data-nav="home" onclick="switchView('home')">🏠 Trang chủ</button>
+        <button class="sb-btn" data-nav="schedule" onclick="switchView('schedule')">📅 Thời khóa biểu (Tuần)</button>
+        <button class="sb-btn" data-nav="weekgrid" onclick="switchView('weekgrid')">🗂️ Lưới toàn tuần T2–CN</button>
+        <button class="sb-btn" data-nav="matrix" onclick="switchView('matrix')">🔬 Bản đồ TN xoay vòng</button>
+        <button class="sb-btn" data-nav="lookup" onclick="switchView('lookup')">🔎 Danh sách & Tra cứu lớp</button>
+        <button class="sb-btn" data-nav="profile" onclick="switchView('profile')">👤 Cá nhân & Đồng bộ iOS</button>
+      </div>
+      <div class="sb-foot">
+        <div><strong>23 / 24 TC</strong> • 18 lớp chính thức</div>
+        <div>3 học ké cố định • 23 lớp linh hoạt</div>
+        <div id="desktopSyncStatus" style="margin-top:6px;color:#0F766E;font-weight:700;">Lưu cục bộ: Sẵn sàng</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header id="appHeader" class="top-header header-home"></header>
+      <div id="subTabsMount"></div>
+      <main id="appMain" class="container"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-pill">
+      <button class="nav-item active" data-mnav="home" onclick="switchView('home')">
+        <span class="ni">🏠</span><span>Trang chủ</span>
+      </button>
+      <button class="nav-item" data-mnav="schedule" onclick="switchView('schedule')">
+        <span class="ni">📅</span><span>Lịch học</span>
+      </button>
+      <button class="nav-item" data-mnav="lookup" onclick="switchView('lookup')">
+        <span class="ni">🔎</span><span>Tra cứu</span>
+      </button>
+      <button class="nav-item" data-mnav="profile" onclick="switchView('profile')">
+        <span class="ni">👤</span><span>Cá nhân</span>
+      </button>
+    </nav>
+    <button class="fab-btn" title="Bản đồ TN xoay vòng" onclick="switchView('matrix')">🔬</button>
+  </div>
+
+  <!-- Detail / Edit Modal -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    const WEEKS = [22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41];
+    const DAYS = [
+      { d: 2, en: 'Mo', vi: 'T2', full: 'Thứ 2', off: false },
+      { d: 3, en: 'Tu', vi: 'T3', full: 'Thứ 3', off: false },
+      { d: 4, en: 'We', vi: 'T4', full: 'Thứ 4', off: true },
+      { d: 5, en: 'Th', vi: 'T5', full: 'Thứ 5', off: false },
+      { d: 6, en: 'Fr', vi: 'T6', full: 'Thứ 6', off: false },
+      { d: 7, en: 'Sa', vi: 'T7', full: 'Thứ 7', off: true },
+      { d: 8, en: 'Su', vi: 'CN', full: 'Chủ nhật', off: true },
+    ];
+    const STORAGE_KEY = 'ehust_v2_20262_state_v1';
+
+    const BASE_DATA = (window.EHUST_DATA || []).map((item, idx) => ({
+      ...item,
+      uid: item.id + '_d' + item.day + '_' + idx
+    }));
+
+    let state = {
+      view: 'home',          // home | schedule | weekgrid | matrix | lookup | profile
+      schedTab: 'tkb',       // tkb | list | exam
+      week: 25,              // default Tuần 25 (đủ TN xoay vòng)
+      day: 2,                // 2..8
+      filter: 'fixed',       // fixed (>50) | all | official | audit_fixed | flexible
+      search: '',
+      edits: {},             // uid -> { lecturer, room, note }
+      attendance: {},        // `${uid}_w${week}` -> 'present' | 'absent'
+      exams: [],             // { id, code, name, week, day, time, room, note }
+      student: {
+        name: 'NGUYỄN HỮU THẮNG',
+        major: 'Kỹ thuật cơ điện tử',
+        mssv: '202417553',
+        cls: 'Cơ điện tử 01-K69',
+        cpa: '3.66'
+      }
+    };
+
+    let hasLocalBackend = false;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, student: { ...state.student, ...(parsed.student || {}) } };
+        }
+      } catch (e) {}
+    }
+
+    async function syncFromDesktopBackend() {
+      if (location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (res.ok) {
+          hasLocalBackend = true;
+          const serverState = await res.json();
+          if (serverState && Object.keys(serverState).length > 0) {
+            state = { ...state, ...serverState, student: { ...state.student, ...(serverState.student || {}) } };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+          const el = document.getElementById('desktopSyncStatus');
+          if (el) el.textContent = 'Windows .EXE Backend: Đã kết nối';
+          render();
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (hasLocalBackend) {
+        fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        }).catch(() => {});
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function getItemView(item) {
+      const ed = state.edits[item.uid] || {};
+      return {
+        ...item,
+        lecturer: ed.lecturer !== undefined ? ed.lecturer : item.lecturer,
+        room: ed.room !== undefined ? ed.room : item.room,
+        userNote: ed.note || ''
+      };
+    }
+
+    function matchesFilter(item, flt) {
+      if (flt === 'all') return true;
+      if (flt === 'fixed') return item.priority > 50;
+      if (flt === 'official') return item.group === 'official';
+      if (flt === 'audit_fixed') return item.group === 'audit_fixed';
+      if (flt === 'flexible') return item.priority <= 50;
+      return true;
+    }
+
+    function getClassesFor(week, day, flt) {
+      return BASE_DATA
+        .filter(it => it.day === day && it.weeks.includes(week) && matchesFilter(it, flt))
+        .sort((a, b) => a.start.localeCompare(b.start) || b.priority - a.priority)
+        .map(getItemView);
+    }
+
+    function dayInfo(d) {
+      return DAYS.find(x => x.d === d) || DAYS[0];
+    }
+
+    function prioClass(tier) {
+      if (tier === 'TN') return 'prio-tn';
+      if (tier === 'CORE') return 'prio-core';
+      if (tier === 'PE') return 'prio-pe';
+      if (tier === 'AUDIT_FIXED') return 'prio-aud';
+      return 'prio-flx';
+    }
+
+    function groupBadgeHtml(it) {
+      if (it.tier === 'TN') return '<span class="tag tag-tn">Thí nghiệm bắt buộc</span>';
+      if (it.tier === 'AUDIT_FIXED') return '<span class="tag tag-aud">Học ké cố định</span>';
+      if (it.group === 'flexible') return '<span class="tag tag-flx">Linh hoạt (≤50đ)</span>';
+      if (it.mode === 'Blend') return '<span class="tag tag-blend">Blend</span>';
+      if (it.tier === 'PE') return '<span class="tag">Thể chất (0 TC)</span>';
+      return '<span class="tag">' + it.type + (it.credits ? ' • ' + it.credits + ' TC' : '') + '</span>';
+    }
+
+    function renderClassCard(it, activeWeek) {
+      const attKey = it.uid + '_w' + activeWeek;
+      const att = state.attendance[attKey];
+      const attHtml = att === 'present'
+        ? '<span class="att-badge att-done">✓ Đã học</span>'
+        : (att === 'absent' ? '<span class="att-badge att-miss">✕ Nghỉ</span>' : '');
+      const periodTxt = it.period ? (', ' + it.period) : '';
+      const dObj = dayInfo(it.day);
+      const timeDesc = `${it.sessionLabel || ''} ${dObj.full}${periodTxt} [${it.start} - ${it.end}]`.trim();
+
+      return `
+        <div class="class-card" onclick="openDetail('${it.uid}')">
+          <div class="card-stripe stripe-${it.tier}"></div>
+          <div class="time-col">
+            <div class="t">${it.start}</div>
+            <div class="t">${it.end}</div>
+            <div class="prio-pill ${prioClass(it.tier)}">${it.priority}đ</div>
+          </div>
+          <div class="info-col">
+            <div class="class-title-row">
+              <h4 class="class-title">${it.id} - ${escapeHtml(it.name)}</h4>
+              ${attHtml}
+            </div>
+            <div class="meta-row"><span class="ico">🪪</span><span>Mã học phần: <strong>${it.code}</strong>${it.pairId ? ' (kèm ' + it.pairId + ')' : ''}</span></div>
+            <div class="meta-row"><span class="ico">📍</span><span><strong>${escapeHtml(it.room)}</strong> • ${it.dept} • ${it.system}</span></div>
+            <div class="meta-row"><span class="ico">🕒</span><span>${escapeHtml(timeDesc)}</span></div>
+            <div class="meta-row"><span class="ico">📆</span><span>Tuần ${it.weeksRaw} (${it.weeks.length} buổi)</span></div>
+            <div class="meta-row"><span class="ico">👤</span><span>Giảng viên: ${escapeHtml(it.lecturer)}</span></div>
+            <div class="tags-inline">
+              ${groupBadgeHtml(it)}
+              ${it.mode === 'Blend' && it.group === 'official' ? '<span class="tag">' + it.credits + ' TC</span>' : ''}
+              ${it.slMax ? '<span class="tag">SL: ' + it.slDk + '/' + it.slMax + '</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderDayStrip(week, activeDay, flt) {
+      return `
+        <div class="day-strip">
+          ${DAYS.map(d => {
+            const list = BASE_DATA.filter(it => it.day === d.d && it.weeks.includes(week) && matchesFilter(it, flt));
+            const hasOff = list.some(x => x.group === 'official');
+            const hasAud = list.some(x => x.group === 'audit_fixed');
+            const hasFlx = list.some(x => x.group === 'flexible');
+            return `
+              <button class="day-btn ${d.d === activeDay ? 'active' : ''} ${d.off ? 'off-day' : ''}" onclick="setDay(${d.d})">
+                <span class="en">${d.en}</span>
+                <span class="vi">${d.vi}</span>
+                <span class="dots">
+                  ${hasOff ? '<span class="dot dot-off"></span>' : ''}
+                  ${hasAud ? '<span class="dot dot-aud"></span>' : ''}
+                  ${hasFlx ? '<span class="dot dot-flx"></span>' : ''}
+                </span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderFilterRow() {
+      const opts = [
+        { k: 'fixed', label: 'Cố định (>50đ)', cls: '' },
+        { k: 'all', label: 'Tất cả (44 lớp)', cls: '' },
+        { k: 'official', label: 'Chính thức (18)', cls: '' },
+        { k: 'audit_fixed', label: 'Học ké lõi (3)', cls: 'chip-teal' },
+        { k: 'flexible', label: 'Linh hoạt (≤50đ)', cls: 'chip-amber' },
+      ];
+      return `
+        <div class="filter-row">
+          ${opts.map(o => `<button class="chip ${o.cls} ${state.filter === o.k ? 'active' : ''}" onclick="setFilter('${o.k}')">${o.label}</button>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderHeader() {
+      const h = document.getElementById('appHeader');
+      const mount = document.getElementById('subTabsMount');
+      mount.innerHTML = '';
+
+      if (state.view === 'home') {
+        h.className = 'top-header header-home';
+        h.innerHTML = `
+          <div class="header-row">
+            <div class="header-brand">
+              <div class="hust-badge"><span class="big70">70</span><span class="yr">1956–2026</span></div>
+              <div class="brand-txt">
+                <h1>Đại học Bách khoa Hà Nội</h1>
+                <p>Hanoi University of Science and Technology • HK 2026.2</p>
+              </div>
+            </div>
+            <button class="icon-btn" title="Đồng bộ / Thông báo" onclick="openSyncModal()">🔔</button>
+          </div>
+        `;
+      } else {
+        h.className = 'top-header';
+        const titles = {
+          schedule: 'Thời khóa biểu',
+          weekgrid: 'Lưới toàn tuần (T2–CN)',
+          matrix: 'Bản đồ TN xoay vòng',
+          lookup: 'Tra cứu học phần 2026.2',
+          profile: 'Cá nhân & Cài đặt'
+        };
+        h.innerHTML = `
+          <div class="header-row">
+            <button class="icon-btn" onclick="switchView('home')">←</button>
+            <h1 class="page-title">${titles[state.view] || 'eHUST v2'}</h1>
+            <button class="icon-btn" title="Chia sẻ / Đồng bộ" onclick="openSyncModal()">⚙️</button>
+          </div>
+        `;
+        if (state.view === 'schedule') {
+          mount.innerHTML = `
+            <div class="seg-tabs">
+              <button class="seg-btn ${state.schedTab === 'tkb' ? 'active' : ''}" onclick="setSchedTab('tkb')">Thời khóa biểu</button>
+              <button class="seg-btn ${state.schedTab === 'list' ? 'active' : ''}" onclick="setSchedTab('list')">Danh sách lớp</button>
+              <button class="seg-btn ${state.schedTab === 'exam' ? 'active' : ''}" onclick="setSchedTab('exam')">Lịch thi</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function renderHome() {
+      const dayClasses = getClassesFor(state.week, state.day, state.filter);
+      const dObj = dayInfo(state.day);
+      return `
+        <div class="home-overlap">
+          <div class="card student-card">
+            <div class="avatar">NT</div>
+            <div class="student-info">
+              <h2>${escapeHtml(state.student.name)}</h2>
+              <p class="sub">${escapeHtml(state.student.major)} • CPA ${escapeHtml(state.student.cpa)}</p>
+              <p class="meta">${escapeHtml(state.student.mssv)} | ${escapeHtml(state.student.cls)}</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="week-card-head">
+              <div>
+                <h3>Lịch học tuần ${state.week} <span style="font-weight:600;color:#6B7280;font-size:12.5px;">(HK 2026.2)</span></h3>
+                <p>${dObj.full} có ${dayClasses.length} lịch học ${dObj.off ? '• Ngày nghỉ Deep Work' : ''}</p>
+              </div>
+              <button class="btn btn-secondary" style="padding:7px 10px;font-size:12px;" onclick="switchView('schedule')">Mở TKB 📅</button>
+            </div>
+            <div class="week-bar">
+              <button class="week-nav-btn" onclick="stepWeek(-1)">‹</button>
+              <select class="week-select" onchange="setWeek(Number(this.value))">
+                ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>Tuần ${w}</option>`).join('')}
+              </select>
+              <button class="week-nav-btn" onclick="stepWeek(1)">›</button>
+            </div>
+            ${renderFilterRow()}
+            ${renderDayStrip(state.week, state.day, state.filter)}
+            <div style="margin-top:10px;">
+              ${dayClasses.length
+                ? dayClasses.map(it => renderClassCard(it, state.week)).join('')
+                : `<div class="empty-state"><strong>${dObj.full} (Tuần ${state.week})</strong> không có lịch học trong bộ lọc hiện tại.<br/><span style="font-size:12px;">Dành trọn ngày cho 4 khối Deep Work + Power Nap 20 phút.</span></div>`
+              }
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Học tập — Học kỳ 2026.2</h3>
+            <div class="icon-grid">
+              <button class="grid-item" onclick="switchView('schedule')"><div class="grid-ico">📅</div><span>Thời khóa biểu</span></button>
+              <button class="grid-item" onclick="switchView('weekgrid')"><div class="grid-ico">🗂️</div><span>Lưới T2–CN</span></button>
+              <button class="grid-item" onclick="switchView('matrix')"><div class="grid-ico">🔬</div><span>TN xoay vòng</span></button>
+              <button class="grid-item" onclick="state.schedTab='exam';switchView('schedule')"><div class="grid-ico">📝</div><span>Lịch thi</span></button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Chiến lược học ké AI & Đồng bộ</h3>
+            <div class="icon-grid">
+              <button class="grid-item" onclick="state.filter='audit_fixed';switchView('lookup')"><div class="grid-ico" style="background:#CCFBF1;color:#0F766E;">🧠</div><span>Học ké lõi (3)</span></button>
+              <button class="grid-item" onclick="state.filter='flexible';switchView('lookup')"><div class="grid-ico" style="background:#FEF3C7;color:#B45309;">📚</div><span>Linh hoạt (23)</span></button>
+              <button class="grid-item" onclick="openSyncModal()"><div class="grid-ico" style="background:#E0E7FF;color:#3730A3;">📱</div><span>Nối iPhone</span></button>
+              <button class="grid-item" onclick="switchView('profile')"><div class="grid-ico" style="background:#F3F4F6;color:#1F2937;">💾</div><span>Sao lưu JSON</span></button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSchedule() {
+      if (state.schedTab === 'list') return renderLookupInner();
+      if (state.schedTab === 'exam') return renderExamTab();
+
+      const list = getClassesFor(state.week, state.day, state.filter);
+      const dObj = dayInfo(state.day);
+      return `
+        <div class="card" style="padding:12px;">
+          <div class="week-bar">
+            <button class="week-nav-btn" onclick="stepWeek(-1)">‹</button>
+            <select class="week-select" onchange="setWeek(Number(this.value))">
+              ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>Tuần ${w} (HK 2026.2)</option>`).join('')}
+            </select>
+            <button class="week-nav-btn" onclick="stepWeek(1)">›</button>
+          </div>
+          ${renderFilterRow()}
+          ${renderDayStrip(state.week, state.day, state.filter)}
+        </div>
+        <div class="summary-line">
+          <span>Bạn có ${list.length} lịch học — ${dObj.full}, Tuần ${state.week}</span>
+          <span class="summary-badge">${dObj.off ? 'Ngày nghỉ' : 'Ngày lên trường'}</span>
+        </div>
+        ${list.length
+          ? list.map(it => renderClassCard(it, state.week)).join('')
+          : `<div class="empty-state">Không có lịch học vào <strong>${dObj.full} — Tuần ${state.week}</strong>.<br/><span style="font-size:12px;">Thử đổi bộ lọc sang "Tất cả" để xem các lớp học ké linh hoạt (≤50đ).</span></div>`
+        }
+      `;
+    }
+
+    function renderWeekGrid() {
+      return `
+        <div class="card" style="padding:12px;">
+          <div class="week-bar">
+            <button class="week-nav-btn" onclick="stepWeek(-1)">‹</button>
+            <select class="week-select" onchange="setWeek(Number(this.value))">
+              ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>Toàn tuần ${w} (T2–CN)</option>`).join('')}
+            </select>
+            <button class="week-nav-btn" onclick="stepWeek(1)">›</button>
+          </div>
+          ${renderFilterRow()}
+        </div>
+        <div class="week-grid-wrap">
+          <div class="week-grid">
+            ${DAYS.map(d => {
+              const list = getClassesFor(state.week, d.d, state.filter);
+              return `
+                <div class="wg-col ${d.off ? 'off' : ''}">
+                  <div class="wg-head">${d.full} ${d.off ? '🌿' : ''}</div>
+                  ${list.length ? list.map(it => `
+                    <div class="wg-item" style="border-left-color:${tierColor(it.tier)}" onclick="openDetail('${it.uid}')">
+                      <div class="wt">${it.start}–${it.end} • <span style="color:${tierColor(it.tier)}">${it.priority}đ</span></div>
+                      <div class="wn">${escapeHtml(it.code)} — ${escapeHtml(it.name)}</div>
+                      <div class="wr">📍 ${escapeHtml(it.room)} • ${it.id}</div>
+                    </div>
+                  `).join('') : '<div style="font-size:11.5px;color:#9CA3AF;text-align:center;padding-top:20px;">Trống lịch</div>'}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function tierColor(tier) {
+      return ({ TN:'#B91C1C', CORE:'#1D4ED8', PE:'#475569', AUDIT_FIXED:'#0F766E', FLEX_TOP:'#D97706', FLEX:'#9CA3AF' })[tier] || '#B91C1C';
+    }
+
+    function renderMatrix() {
+      const mWeeks = [22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40];
+      const has = (id, w) => {
+        const it = BASE_DATA.find(x => x.id === id);
+        return it && it.weeks.includes(w);
+      };
+      return `
+        <div class="card">
+          <h3 class="section-title">Bản đồ Xoay vòng Thí nghiệm & Lớp Cách tuần (Tuần 22 & 25–40)</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 10px;">Bấm vào bất kỳ tuần nào để nhảy thẳng sang lịch tuần đó.</p>
+          <div style="overflow-x:auto;">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Tuần</th>
+                  <th>T2 (09:20–11:45, Nhà T) [100đ]</th>
+                  <th>T3 (12:30, TC-305) [84đ]</th>
+                  <th>T5 (09:20, D9-401) [78đ]</th>
+                  <th>T5 (12:30, NhaT-KT-202) [98đ]</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${mWeeks.map(w => {
+                  let t2 = '<span style="color:#0F766E;">Trống</span>';
+                  if (has('776530', w)) t2 = '<span class="pill-mini" style="background:#FEE2E2;color:#991B1B;">ME4509 TN • T-509</span>';
+                  else if (has('776551', w)) t2 = '<span class="pill-mini" style="background:#FEF3C7;color:#92400E;">ME3072 TN • T-405</span>';
+                  else if (has('776635', w)) t2 = '<span class="pill-mini" style="background:#E0E7FF;color:#3730A3;">ME2203 TN • T-406</span>';
+                  const t3 = has('178951', w) ? 'ME2203 Blend' : '<span style="color:#9CA3AF;">Trống</span>';
+                  const t5s = has('180858', w) ? 'SSH1141 <strong>LT</strong>' : 'SSH1141 <strong>BT</strong>';
+                  const t5t = has('776739', w) ? '<span class="pill-mini" style="background:#FEE2E2;color:#991B1B;">CÓ TN ME2202</span>' : '<span style="color:#0F766E;">Trống (3h20p)</span>';
+                  return `<tr class="${w === state.week ? 'cur-wk' : ''}" style="cursor:pointer;" onclick="setWeek(${w});switchView('schedule')">
+                    <td><strong>W${w}</strong></td><td>${t2}</td><td>${t3}</td><td>${t5s}</td><td>${t5t}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLookupInner() {
+      const q = (state.search || '').trim().toLowerCase();
+      const filtered = BASE_DATA
+        .filter(it => matchesFilter(it, state.filter))
+        .map(getItemView)
+        .filter(it => !q || (it.code + ' ' + it.name + ' ' + it.id + ' ' + it.room + ' ' + it.lecturer).toLowerCase().includes(q))
+        .sort((a, b) => b.priority - a.priority || a.day - b.day || a.start.localeCompare(b.start));
+
+      return `
+        <div class="card" style="padding:12px;">
+          <input class="form-input" placeholder="Tìm mã HP, tên môn, mã lớp, phòng (VD: ME4509, IT3160, D9-403)..."
+                 value="${escapeHtml(state.search)}" oninput="state.search=this.value;renderMainOnly()" />
+          <div style="margin-top:8px;">${renderFilterRow()}</div>
+        </div>
+        <div class="summary-line">
+          <span>Tìm thấy ${filtered.length} lịch lớp (xếp theo điểm ưu tiên 100 → 18)</span>
+        </div>
+        ${filtered.map(it => renderClassCard(it, state.week)).join('') || '<div class="empty-state">Không tìm thấy lớp phù hợp.</div>'}
+      `;
+    }
+
+    function renderExamTab() {
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 class="section-title" style="margin:0;">Lịch thi Học kỳ 2026.2</h3>
+            <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;" onclick="openAddExamModal()">+ Thêm lịch thi</button>
+          </div>
+          ${state.exams.length === 0
+            ? '<div class="empty-state">Chưa có lịch thi chính thức cho kỳ 2026.2.<br/><span style="font-size:12px;">Bấm <strong>+ Thêm lịch thi</strong> khi trường công bố để lưu theo Tuần & Thứ.</span></div>'
+            : state.exams.map(ex => `
+                <div class="class-card" style="cursor:default;">
+                  <div class="card-stripe stripe-TN"></div>
+                  <div class="time-col">
+                    <div class="t">W${escapeHtml(ex.week)}</div>
+                    <div style="font-size:11.5px;color:#6B7280;font-weight:700;">${escapeHtml(ex.day)}</div>
+                  </div>
+                  <div class="info-col">
+                    <div class="class-title-row">
+                      <h4 class="class-title">${escapeHtml(ex.code)} — ${escapeHtml(ex.name)}</h4>
+                      <button class="btn btn-secondary" style="padding:3px 8px;font-size:11px;" onclick="deleteExam('${ex.id}')">Xóa</button>
+                    </div>
+                    <div class="meta-row"><span class="ico">🕒</span><span>${escapeHtml(ex.time)} • Phòng: <strong>${escapeHtml(ex.room)}</strong></span></div>
+                    ${ex.note ? `<div class="meta-row"><span class="ico">📝</span><span>${escapeHtml(ex.note)}</span></div>` : ''}
+                  </div>
+                </div>
+              `).join('')
+          }
+        </div>
+      `;
+    }
+
+    function renderProfile() {
+      const totalPresent = Object.values(state.attendance).filter(v => v === 'present').length;
+      const totalAbsent = Object.values(state.attendance).filter(v => v === 'absent').length;
+      return `
+        <div class="card student-card">
+          <div class="avatar">NT</div>
+          <div class="student-info">
+            <h2>${escapeHtml(state.student.name)}</h2>
+            <p class="sub">${escapeHtml(state.student.major)} • CPA ${escapeHtml(state.student.cpa)}</p>
+            <p class="meta">MSSV: ${escapeHtml(state.student.mssv)} | ${escapeHtml(state.student.cls)}</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Thống kê học kỳ 2026.2</h3>
+          <div class="kv-grid">
+            <div class="kv-box"><div class="k">Tín chỉ đăng ký</div><div class="v">23 / 24 TC (13 HP)</div></div>
+            <div class="kv-box"><div class="k">Số lớp trong hệ thống</div><div class="v">18 chính + 3 ké + 23 linh hoạt</div></div>
+            <div class="kv-box"><div class="k">Buổi đã điểm danh</div><div class="v" style="color:#166534;">${totalPresent} đã học • ${totalAbsent} nghỉ</div></div>
+            <div class="kv-box"><div class="k">Chế độ lưu dữ liệu</div><div class="v">${hasLocalBackend ? 'Windows .EXE + Local' : 'Trình duyệt / iOS Offline'}</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Sao lưu & Đồng bộ Laptop ↔ iPhone</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin:-4px 0 12px;">
+            Xuất tệp JSON để chuyển toàn bộ tên giảng viên, ghi chú, điểm danh và lịch thi giữa bản Windows <code>.exe</code> và bản iOS trên iPhone.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-primary" onclick="exportBackup()">⬇️ Xuất sao lưu JSON</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              ⬆️ Nhập sao lưu JSON
+              <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+            </label>
+            <button class="btn btn-teal" onclick="openSyncModal()">📱 Kết nối iPhone</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDetail(uid) {
+      const raw = BASE_DATA.find(x => x.uid === uid);
+      if (!raw) return;
+      const it = getItemView(raw);
+      const dObj = dayInfo(it.day);
+      const modal = document.getElementById('modalContent');
+      modal.innerHTML = `
+        <div class="modal-handle"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:${tierColor(it.tier)};">Ưu tiên ${it.priority}/100 • ${it.code} (${it.type})</div>
+            <h3 style="margin:3px 0 2px;font-size:16.5px;color:var(--navy);">${it.id} — ${escapeHtml(it.name)}</h3>
+            ${it.nameEn ? `<div style="font-size:12px;color:var(--muted);">${escapeHtml(it.nameEn)}</div>` : ''}
+          </div>
+          <button class="btn btn-secondary" style="padding:6px 10px;" onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="kv-grid">
+          <div class="kv-box"><div class="k">Lịch học</div><div class="v">${dObj.full} • ${it.start}–${it.end}</div></div>
+          <div class="kv-box"><div class="k">Phòng học</div><div class="v">${escapeHtml(it.room)}</div></div>
+          <div class="kv-box"><div class="k">Khối lượng / Hệ</div><div class="v">${escapeHtml(it.workload)} • ${escapeHtml(it.system)}</div></div>
+          <div class="kv-box"><div class="k">Hình thức / Sĩ số</div><div class="v">${escapeHtml(it.mode)} • ${it.slDk}/${it.slMax}</div></div>
+        </div>
+
+        <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#92400E;margin-bottom:10px;">
+          <strong>Ghi chú vận hành:</strong> ${escapeHtml(it.noteOp)}<br/>
+          <span style="opacity:0.85;">Ghi chú TKB gốc: ${escapeHtml(it.noteOrig || '—')}</span>
+        </div>
+
+        <div class="form-group">
+          <label>Điểm danh theo từng tuần (chạm để chuyển: Chưa → ✓ Đã học → ✕ Nghỉ)</label>
+          <div class="wk-chips">
+            ${it.weeks.map(w => {
+              const k = it.uid + '_w' + w;
+              const v = state.attendance[k] || '';
+              return `<button class="wk-chip ${v}" onclick="toggleAttendance('${it.uid}', ${w})">W${w}${v==='present'?' ✓':(v==='absent'?' ✕':'')}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Giảng viên</label>
+          <input id="edLecturer" class="form-input" value="${escapeHtml(it.lecturer)}" placeholder="Nhập tên giảng viên..." />
+        </div>
+        <div class="form-group">
+          <label>Phòng học (cập nhật nếu đổi phòng / hết Chờ phòng)</label>
+          <input id="edRoom" class="form-input" value="${escapeHtml(it.room)}" />
+        </div>
+        <div class="form-group">
+          <label>Ghi chú cá nhân (link slide, bài tập lớn, phòng thí nghiệm...)</label>
+          <textarea id="edNote" class="form-input" rows="2" placeholder="VD: Link Drive slide, nhóm BTL...">${escapeHtml(it.userNote)}</textarea>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveClassEdit('${it.uid}')">💾 Lưu cập nhật</button>
+          <button class="btn btn-secondary" onclick="closeModal()">Đóng</button>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function toggleAttendance(uid, w) {
+      const k = uid + '_w' + w;
+      const cur = state.attendance[k] || '';
+      const next = cur === '' ? 'present' : (cur === 'present' ? 'absent' : '');
+      if (next) state.attendance[k] = next;
+      else delete state.attendance[k];
+      saveState();
+      openDetail(uid);
+      render();
+    }
+
+    function saveClassEdit(uid) {
+      state.edits[uid] = {
+        lecturer: document.getElementById('edLecturer').value.trim() || 'Chưa cập nhật',
+        room: document.getElementById('edRoom').value.trim() || 'Chờ phòng',
+        note: document.getElementById('edNote').value.trim()
+      };
+      saveState();
+      closeModal();
+      render();
+      showToast('Đã lưu thay đổi lớp học');
+    }
+
+    function openAddExamModal() {
+      const modal = document.getElementById('modalContent');
+      modal.innerHTML = `
+        <div class="modal-handle"></div>
+        <h3 style="margin:0 0 10px;color:var(--navy);">Thêm Lịch thi (Theo Tuần & Thứ)</h3>
+        <div class="form-group"><label>Mã học phần</label><input id="exCode" class="form-input" placeholder="VD: ME4509" /></div>
+        <div class="form-group"><label>Tên môn thi</label><input id="exName" class="form-input" placeholder="VD: Xử lý ảnh" /></div>
+        <div class="kv-grid">
+          <div class="form-group" style="margin:0;"><label>Tuần thi</label><input id="exWeek" class="form-input" placeholder="VD: 41" /></div>
+          <div class="form-group" style="margin:0;"><label>Thứ</label><input id="exDay" class="form-input" placeholder="VD: Thứ 5" /></div>
+        </div>
+        <div class="kv-grid">
+          <div class="form-group" style="margin:0;"><label>Giờ / Kíp thi</label><input id="exTime" class="form-input" placeholder="VD: Kíp 2 (09:30)" /></div>
+          <div class="form-group" style="margin:0;"><label>Phòng thi</label><input id="exRoom" class="form-input" placeholder="VD: D9-403" /></div>
+        </div>
+        <div class="form-group"><label>Ghi chú</label><input id="exNote" class="form-input" placeholder="VD: Được mang tài liệu giấy" /></div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveNewExam()">💾 Lưu lịch thi</button>
+          <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function saveNewExam() {
+      const code = document.getElementById('exCode').value.trim().toUpperCase();
+      const name = document.getElementById('exName').value.trim();
+      if (!code || !name) { showToast('Vui lòng nhập mã HP và tên môn'); return; }
+      state.exams.push({
+        id: 'ex_' + Date.now(),
+        code, name,
+        week: document.getElementById('exWeek').value.trim() || '41',
+        day: document.getElementById('exDay').value.trim() || 'Thứ 2',
+        time: document.getElementById('exTime').value.trim() || 'Kíp 1',
+        room: document.getElementById('exRoom').value.trim() || 'Chờ phòng',
+        note: document.getElementById('exNote').value.trim()
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast('Đã thêm lịch thi');
+    }
+
+    function deleteExam(id) {
+      state.exams = state.exams.filter(x => x.id !== id);
+      saveState();
+      render();
+      showToast('Đã xóa lịch thi');
+    }
+
+    async function openSyncModal() {
+      let lanHtml = '<div style="font-size:12.5px;color:var(--muted);">Đang chạy ở chế độ độc lập (PWA/File).</div>';
+      if (hasLocalBackend) {
+        try {
+          const r = await fetch('/api/lan-info');
+          if (r.ok) {
+            const info = await r.json();
+            lanHtml = `
+              <div style="background:#EDF7F4;border:1px solid #99F6E4;border-radius:10px;padding:10px;font-size:12.5px;color:#115E59;">
+                <strong>Đang chạy trên Windows eHUST_v2.exe</strong><br/>
+                Địa chỉ cục bộ: <code>${escapeHtml(info.localUrl)}</code><br/>
+                ${info.lanUrl ? `Truy cập cùng Wi-Fi trên iPhone: <code>${escapeHtml(info.lanUrl)}</code>` : 'Chạy <code>start-lan-iphone.ps1</code> nếu muốn mở Wi-Fi cho iPhone.'}
+              </div>
+            `;
+          }
+        } catch (e) {}
+      }
+      const modal = document.getElementById('modalContent');
+      modal.innerHTML = `
+        <div class="modal-handle"></div>
+        <h3 style="margin:0 0 8px;color:var(--navy);">Cài App trên iPhone (iOS) & Đồng bộ</h3>
+        ${lanHtml}
+        <div style="margin-top:10px;font-size:13px;line-height:1.5;color:#374151;">
+          <strong>1. Cài iPhone chạy 100% Offline không bao giờ hết hạn (PWA):</strong><br/>
+          Đưa thư mục <code>ios_pwa/</code> lên <strong>GitHub Pages</strong> (hoặc Cloudflare Pages) → mở link HTTPS bằng <strong>Safari</strong> trên iPhone → bấm <strong>Chia sẻ (↑) → Thêm vào Màn hình chính</strong>. App có icon đỏ HUST 70 năm, mở toàn màn hình, tắt mạng vẫn dùng bình thường.<br/><br/>
+          <strong>2. Cài file <code>.ipa</code> Native iOS (nếu muốn):</strong><br/>
+          Đẩy cả gói lên GitHub để Actions macOS tự build <code>eHUST_v2_unsigned.ipa</code> từ thư mục <code>ios_xcode/</code>.
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="exportBackup()">⬇️ Xuất sao lưu JSON</button>
+          <button class="btn btn-secondary" onclick="closeModal()">Đóng</button>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ehust_v2_20262_backup.json';
+      a.click();
+      showToast('Đã tải tệp sao lưu JSON');
+    }
+
+    function importBackup(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          state = { ...state, ...obj };
+          saveState();
+          render();
+          showToast('Đã khôi phục dữ liệu thành công');
+        } catch (e) {
+          showToast('Tệp JSON không hợp lệ');
+        }
+      };
+      reader.readAsText(f);
+    }
+
+    function switchView(v) {
+      state.view = v;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    function setSchedTab(t) { state.schedTab = t; saveState(); render(); }
+    function setWeek(w) { state.week = w; saveState(); render(); }
+    function stepWeek(delta) {
+      const idx = WEEKS.indexOf(state.week);
+      const next = Math.max(0, Math.min(WEEKS.length - 1, idx + delta));
+      setWeek(WEEKS[next]);
+    }
+    function setDay(d) { state.day = d; saveState(); render(); }
+    function setFilter(f) { state.filter = f; saveState(); render(); }
+
+    function renderMainOnly() {
+      const main = document.getElementById('appMain');
+      if (state.view === 'home') main.innerHTML = renderHome();
+      else if (state.view === 'schedule') main.innerHTML = renderSchedule();
+      else if (state.view === 'weekgrid') main.innerHTML = renderWeekGrid();
+      else if (state.view === 'matrix') main.innerHTML = renderMatrix();
+      else if (state.view === 'lookup') main.innerHTML = renderLookupInner();
+      else if (state.view === 'profile') main.innerHTML = renderProfile();
+    }
+
+    function render() {
+      renderHeader();
+      renderMainOnly();
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === state.view));
+      document.querySelectorAll('[data-mnav]').forEach(b => b.classList.toggle('active', b.dataset.mnav === state.view));
+    }
+
+    // Boot
+    loadLocalState();
+    render();
+    syncFromDesktopBackend();
+    setTimeout(() => {
+      const sp = document.getElementById('splash');
+      if (sp) sp.classList.add('hide');
+    }, 650);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

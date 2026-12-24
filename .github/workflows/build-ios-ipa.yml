@@ -1,0 +1,32 @@
+name: Build eHUST v2 iOS (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode Project
+        working-directory: ios_xcode
+        run: xcodegen generate
+      - name: Build Unsigned .app
+        working-directory: ios_xcode
+        run: |
+          xcodebuild -project eHUSTv2.xcodeproj             -scheme eHUSTv2             -configuration Release             -sdk iphoneos             CODE_SIGN_IDENTITY=""             CODE_SIGNING_REQUIRED=NO             CODE_SIGNING_ALLOWED=NO             CONFIGURATION_BUILD_DIR="$PWD/build_out"             build
+      - name: Package Unsigned .ipa
+        working-directory: ios_xcode
+        run: |
+          mkdir -p Payload
+          cp -r build_out/eHUSTv2.app Payload/
+          zip -r -9 eHUST_v2_unsigned.ipa Payload
+      - name: Upload .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eHUST_v2_iOS_IPA
+          path: ios_xcode/eHUST_v2_unsigned.ipa
