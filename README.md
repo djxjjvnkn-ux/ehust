@@ -1,27 +1,25 @@
-# eHUST v2 — Bản Windows (.EXE) & iOS (iPhone) — Học kỳ 2026.2
+# eHUST v2 (v1.2 — Chốt 17 TC) — Bản Windows (.EXE) & iPhone 100% Offline — Học kỳ 2026.2
 
-Gói trọn bộ ứng dụng thời khóa biểu **eHUST v2** (giao diện 70 năm HUST 1956–2026, hiển thị theo **Thứ & Tuần 22, 25–41**, tích hợp đầy đủ **18 lớp chính thức / 23 TC + 3 lớp học ké cố định + 23 lớp linh hoạt** kèm thang điểm ưu tiên 0–100).
+Trọn bộ ứng dụng thời khóa biểu **eHUST v2** (giao diện 70 năm HUST 1956–2026, hiển thị **Thứ & Tuần 22, 25–41**, tích hợp đầy đủ **14 lớp chính thức / 17 TC + 4 lớp học ké cố định (IT3160, MI2020 LT/BT, IT3190) + 24 lớp linh hoạt**, bảng TN xoay vòng, điểm danh & ghi chú).
 
-## 1. Tạo & Chạy file `.exe` trên Laptop Windows (mất ~2 giây, không cần cài thêm gì)
-Giải nén gói `.zip` vào thư mục bất kỳ (ví dụ `C:\Apps\eHUST_v2`), mở PowerShell tại thư mục đó và chạy:
-
+## 1. Bản Windows `.exe` trên Laptop (chạy 100% offline)
+Mở PowerShell tại thư mục giải nén và chạy:
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\build-ehust-exe.ps1 -CreateDesktopShortcut -LaunchAfterBuild
 ```
 
-- Tự biên dịch `eHUST_v2.exe` (~190 KB) bằng trình biên dịch `.NET Framework 4.x` (`csc.exe`) có sẵn trên Windows 10/11, nhúng trọn giao diện & icon HUST đỏ, sắc nét PerMonitorV2 DPI, **0 nhấp nháy cửa sổ đen**.
-- Tự lưu toàn bộ tên giảng viên, phòng học, điểm danh theo tuần và lịch thi vào `%LOCALAPPDATA%\eHUST_v2_20262\user_state.json`.
+## 2. Bản iPhone 100% Offline — 3 cách lưu thẳng trên iPhone
 
-## 2. Cài App lên iPhone (iOS)
+### Cách 1 (Khuyên dùng — 10 giây, vĩnh viễn không hết hạn 7 ngày): PWA Offline lưu thẳng trong iPhone
+1. Vào https://app.netlify.com/drop (hoặc bật GitHub Pages) rồi kéo thả thư mục **`ios_pwa/`** vào để lấy link HTTPS miễn phí.
+2. Mở link đó **đúng 1 lần duy nhất** trên **Safari** iPhone → bấm **Chia sẻ (↑) → Thêm vào Màn hình chính**.
+3. Sau bước này, Service Worker đã tải và **lưu toàn bộ mã nguồn + dữ liệu + icon vào bộ nhớ iPhone** (`CacheStorage + IndexedDB + localStorage`). Bạn có thể **tắt Wi-Fi/4G hoàn toàn**, mở icon đỏ eHUST ngoài màn hình chính dùng mượt mãi mãi, không bao giờ bị Apple khóa sau 7 ngày.
 
-### Cách A — App Offline 100% Không Bao Giờ Hết Hạn (PWA qua GitHub Pages — Khuyên dùng)
-1. Tạo 1 repo GitHub mới (có thể để Public để dùng GitHub Pages miễn phí), tải toàn bộ nội dung trong thư mục `ios_pwa/` lên nhánh `main` → bật **Settings → Pages → Branch: main**.
-2. Mở link `https://<ten-github>.github.io/<ten-repo>/` trên **Safari** iPhone.
-3. Bấm nút **Chia sẻ (↑) → Thêm vào Màn hình chính**.
-4. Từ đó app có icon đỏ HUST 70 năm, mở toàn màn hình không thanh địa chỉ và chạy **100% offline kể cả khi tắt Wi-Fi/4G**, không bao giờ bị Apple khóa sau 7 ngày.
+### Cách 2 (Không cần web, gửi thẳng vào máy ngay lập tức): Tệp đơn `eHUST_v2_iPhone_Offline_v1.2.html`
+- Gửi duy nhất 1 tệp **`eHUST_v2_iPhone_Offline_v1.2.html`** (đã nhúng toàn bộ dữ liệu + icon vào bên trong) sang iPhone → chọn **Lưu vào Tệp → Trên iPhone**.
+- Tắt mạng hoàn toàn, mở trực tiếp trong ứng dụng **Tệp (Files)** để tra cứu mọi tuần, thứ, phòng học và bản đồ TN xoay vòng.
 
-### Cách B — Biên dịch file `.ipa` Native Swift (Không cần máy Mac)
-1. Đẩy toàn bộ thư mục gốc này (gồm `ios_xcode/` và `.github/workflows/build-ios-ipa.yml`) lên GitHub.
-2. Vào tab **Actions → Build eHUST v2 iOS (.ipa) → Run workflow** để máy chủ macOS miễn phí của GitHub tự đóng gói tệp `eHUST_v2_unsigned.ipa`.
-3. Tải `eHUST_v2_unsigned.ipa` về và cài lên iPhone bằng **SideStore / AltStore / Sideloadly**.
+### Cách 3 (App `.ipa` Native Swift thật cài vào máy, lưu dữ liệu ra `user_state.json`):
+- Đẩy toàn bộ thư mục này lên GitHub → vào tab **Actions → Build eHUST v2 iOS (.ipa) → Run workflow** để máy chủ macOS miễn phí tự đóng gói tệp **`eHUST_v2_unsigned.ipa`**.
+- Cài `.ipa` lên iPhone qua **SideStore / AltStore / Sideloadly**. Mọi thay đổi được Swift lưu thẳng vào **`Tệp → Trên iPhone → eHUST v2 → user_state.json`** (không cần máy Mac, 100% offline).

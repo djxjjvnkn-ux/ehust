@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>eHUST v2 — HK 2026.2</title>
+  <title>eHUST v2 (17 TC) — HK 2026.2</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="eHUST v2" />
@@ -436,8 +436,8 @@
         <button class="sb-btn" data-nav="profile" onclick="switchView('profile')">👤 Cá nhân & Đồng bộ iOS</button>
       </div>
       <div class="sb-foot">
-        <div><strong>23 / 24 TC</strong> • 18 lớp chính thức</div>
-        <div>3 học ké cố định • 23 lớp linh hoạt</div>
+        <div><strong>17 / 24 TC</strong> • 14 lớp chính thức</div>
+        <div>4 học ké cố định • 24 lớp linh hoạt</div>
         <div id="desktopSyncStatus" style="margin-top:6px;color:#0F766E;font-weight:700;">Lưu cục bộ: Sẵn sàng</div>
       </div>
     </aside>
@@ -488,7 +488,7 @@
       { d: 7, en: 'Sa', vi: 'T7', full: 'Thứ 7', off: true },
       { d: 8, en: 'Su', vi: 'CN', full: 'Chủ nhật', off: true },
     ];
-    const STORAGE_KEY = 'ehust_v2_20262_state_v1';
+    const STORAGE_KEY = 'ehust_v2_20262_state_v12';
 
     const BASE_DATA = (window.EHUST_DATA || []).map((item, idx) => ({
       ...item,
@@ -514,9 +514,59 @@
       }
     };
 
+
     let hasLocalBackend = false;
+    let hasNativeIosBridge = Boolean(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ehustStorage);
+    let offlineCacheReady = false;
+
+    // IndexedDB backup mirror (more durable than localStorage alone on iOS Safari PWA)
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open('eHUST_v2_DB', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await idbOpen();
+        if (!db) return null;
+        return await new Promise((resolve) => {
+          const tx = db.transaction('kv', 'readonly');
+          const r = tx.objectStore('kv').get(key);
+          r.onsuccess = () => resolve(r.result || null);
+          r.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const db = await idbOpen();
+        if (!db) return;
+        await new Promise((resolve) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
 
     function loadLocalState() {
+      // 1. Native iOS (.ipa) injected state from Documents/user_state.json takes highest priority
+      if (window.__EHUST_INITIAL_STATE__ && typeof window.__EHUST_INITIAL_STATE__ === 'object') {
+        const p = window.__EHUST_INITIAL_STATE__;
+        state = { ...state, ...p, student: { ...state.student, ...(p.student || {}) } };
+        return;
+      }
+      // 2. Fallback to localStorage
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -526,8 +576,35 @@
       } catch (e) {}
     }
 
+    async function loadDurableIdbFallback() {
+      if (hasNativeIosBridge || hasLocalBackend) return;
+      const saved = await idbGet(STORAGE_KEY);
+      if (saved && typeof saved === 'object') {
+        // Merge if localStorage was empty
+        let hasLs = false;
+        try { hasLs = Boolean(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+        if (!hasLs) {
+          state = { ...state, ...saved, student: { ...state.student, ...(saved.student || {}) } };
+          render();
+        }
+      }
+    }
+
+    async function checkOfflineCacheStatus() {
+      if (hasNativeIosBridge || location.protocol === 'file:') {
+        offlineCacheReady = true;
+        return;
+      }
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          offlineCacheReady = keys.some(k => k.startsWith('ehust-v2-'));
+        }
+      } catch (e) {}
+    }
+
     async function syncFromDesktopBackend() {
-      if (location.protocol === 'file:') return;
+      if (location.protocol === 'file:' || hasNativeIosBridge) return;
       try {
         const res = await fetch('/api/state', { cache: 'no-store' });
         if (res.ok) {
@@ -535,7 +612,7 @@
           const serverState = await res.json();
           if (serverState && Object.keys(serverState).length > 0) {
             state = { ...state, ...serverState, student: { ...state.student, ...(serverState.student || {}) } };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           }
           const el = document.getElementById('desktopSyncStatus');
           if (el) el.textContent = 'Windows .EXE Backend: Đã kết nối';
@@ -545,16 +622,28 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      const jsonStr = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, jsonStr); } catch (e) {}
+      idbSet(STORAGE_KEY, state);
+      if (hasNativeIosBridge) {
+        try {
+          window.webkit.messageHandlers.ehustStorage.postMessage({ action: 'save', payload: jsonStr });
+        } catch (e) {}
+      }
       if (hasLocalBackend) {
         fetch('/api/state', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
+          body: jsonStr
         }).catch(() => {});
       }
+    }
+
+    function getStorageModeLabel() {
+      if (hasNativeIosBridge) return 'iOS Native App (Documents/user_state.json)';
+      if (hasLocalBackend) return 'Windows .EXE (%LOCALAPPDATA%)';
+      if (location.protocol === 'file:') return 'Tệp Offline trên máy (Single HTML)';
+      return offlineCacheReady ? 'iPhone PWA Offline (Đã khóa Cache)' : 'Trình duyệt (LocalStorage + IndexedDB)';
     }
 
     function showToast(msg) {
@@ -681,9 +770,9 @@
     function renderFilterRow() {
       const opts = [
         { k: 'fixed', label: 'Cố định (>50đ)', cls: '' },
-        { k: 'all', label: 'Tất cả (44 lớp)', cls: '' },
-        { k: 'official', label: 'Chính thức (18)', cls: '' },
-        { k: 'audit_fixed', label: 'Học ké lõi (3)', cls: 'chip-teal' },
+        { k: 'all', label: 'Tất cả (45 buổi)', cls: '' },
+        { k: 'official', label: 'Chính thức (14)', cls: '' },
+        { k: 'audit_fixed', label: 'Học ké lõi (4)', cls: 'chip-teal' },
         { k: 'flexible', label: 'Linh hoạt (≤50đ)', cls: 'chip-amber' },
       ];
       return `
@@ -792,8 +881,8 @@
           <div class="card">
             <h3 class="section-title">Chiến lược học ké AI & Đồng bộ</h3>
             <div class="icon-grid">
-              <button class="grid-item" onclick="state.filter='audit_fixed';switchView('lookup')"><div class="grid-ico" style="background:#CCFBF1;color:#0F766E;">🧠</div><span>Học ké lõi (3)</span></button>
-              <button class="grid-item" onclick="state.filter='flexible';switchView('lookup')"><div class="grid-ico" style="background:#FEF3C7;color:#B45309;">📚</div><span>Linh hoạt (23)</span></button>
+              <button class="grid-item" onclick="state.filter='audit_fixed';switchView('lookup')"><div class="grid-ico" style="background:#CCFBF1;color:#0F766E;">🧠</div><span>Học ké lõi (4)</span></button>
+              <button class="grid-item" onclick="state.filter='flexible';switchView('lookup')"><div class="grid-ico" style="background:#FEF3C7;color:#B45309;">📚</div><span>Linh hoạt (24)</span></button>
               <button class="grid-item" onclick="openSyncModal()"><div class="grid-ico" style="background:#E0E7FF;color:#3730A3;">📱</div><span>Nối iPhone</span></button>
               <button class="grid-item" onclick="switchView('profile')"><div class="grid-ico" style="background:#F3F4F6;color:#1F2937;">💾</div><span>Sao lưu JSON</span></button>
             </div>
@@ -887,7 +976,7 @@
                   <th>T2 (09:20–11:45, Nhà T) [100đ]</th>
                   <th>T3 (12:30, TC-305) [84đ]</th>
                   <th>T5 (09:20, D9-401) [78đ]</th>
-                  <th>T5 (12:30, NhaT-KT-202) [98đ]</th>
+                  <th>Chiều T5 (11:45+) & Chiều T6</th>
                 </tr>
               </thead>
               <tbody>
@@ -898,7 +987,7 @@
                   else if (has('776635', w)) t2 = '<span class="pill-mini" style="background:#E0E7FF;color:#3730A3;">ME2203 TN • T-406</span>';
                   const t3 = has('178951', w) ? 'ME2203 Blend' : '<span style="color:#9CA3AF;">Trống</span>';
                   const t5s = has('180858', w) ? 'SSH1141 <strong>LT</strong>' : 'SSH1141 <strong>BT</strong>';
-                  const t5t = has('776739', w) ? '<span class="pill-mini" style="background:#FEE2E2;color:#991B1B;">CÓ TN ME2202</span>' : '<span style="color:#0F766E;">Trống (3h20p)</span>';
+                  const t5t = '<span style="color:#0F766E;font-weight:700;">Trống sạch T5C • T6C ké IT3190</span>';
                   return `<tr class="${w === state.week ? 'cur-wk' : ''}" style="cursor:pointer;" onclick="setWeek(${w});switchView('schedule')">
                     <td><strong>W${w}</strong></td><td>${t2}</td><td>${t3}</td><td>${t5s}</td><td>${t5t}</td>
                   </tr>`;
@@ -977,10 +1066,10 @@
         <div class="card">
           <h3 class="section-title">Thống kê học kỳ 2026.2</h3>
           <div class="kv-grid">
-            <div class="kv-box"><div class="k">Tín chỉ đăng ký</div><div class="v">23 / 24 TC (13 HP)</div></div>
-            <div class="kv-box"><div class="k">Số lớp trong hệ thống</div><div class="v">18 chính + 3 ké + 23 linh hoạt</div></div>
+            <div class="kv-box"><div class="k">Tín chỉ đăng ký</div><div class="v">17 / 24 TC (10 HP)</div></div>
+            <div class="kv-box"><div class="k">Số lớp trong hệ thống</div><div class="v">14 chính + 4 ké + 24 linh hoạt</div></div>
             <div class="kv-box"><div class="k">Buổi đã điểm danh</div><div class="v" style="color:#166534;">${totalPresent} đã học • ${totalAbsent} nghỉ</div></div>
-            <div class="kv-box"><div class="k">Chế độ lưu dữ liệu</div><div class="v">${hasLocalBackend ? 'Windows .EXE + Local' : 'Trình duyệt / iOS Offline'}</div></div>
+            <div class="kv-box"><div class="k">Chế độ lưu dữ liệu</div><div class="v">${getStorageModeLabel()}</div></div>
           </div>
         </div>
         <div class="card">
@@ -1156,10 +1245,14 @@
         <h3 style="margin:0 0 8px;color:var(--navy);">Cài App trên iPhone (iOS) & Đồng bộ</h3>
         ${lanHtml}
         <div style="margin-top:10px;font-size:13px;line-height:1.5;color:#374151;">
-          <strong>1. Cài iPhone chạy 100% Offline không bao giờ hết hạn (PWA):</strong><br/>
-          Đưa thư mục <code>ios_pwa/</code> lên <strong>GitHub Pages</strong> (hoặc Cloudflare Pages) → mở link HTTPS bằng <strong>Safari</strong> trên iPhone → bấm <strong>Chia sẻ (↑) → Thêm vào Màn hình chính</strong>. App có icon đỏ HUST 70 năm, mở toàn màn hình, tắt mạng vẫn dùng bình thường.<br/><br/>
-          <strong>2. Cài file <code>.ipa</code> Native iOS (nếu muốn):</strong><br/>
-          Đẩy cả gói lên GitHub để Actions macOS tự build <code>eHUST_v2_unsigned.ipa</code> từ thư mục <code>ios_xcode/</code>.
+          <div style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:10px;padding:9px 10px;margin-bottom:10px;color:#0C4A6E;">
+            <strong>Trạng thái lưu trữ hiện tại:</strong> ${getStorageModeLabel()}<br/>
+            <strong>Mạng:</strong> ${navigator.onLine ? 'Đang có mạng' : 'Đang Offline — App vẫn hoạt động đầy đủ'}
+          </div>
+          <strong>1. Lưu Offline vĩnh viễn trên iPhone (PWA — 0 hết hạn):</strong><br/>
+          Kéo thả thư mục <code>ios_pwa/</code> lên <strong>Netlify Drop</strong> hoặc <strong>GitHub Pages</strong> → mở link HTTPS <strong>đúng 1 lần</strong> bằng Safari iPhone → bấm <strong>Chia sẻ (↑) → Thêm vào Màn hình chính</strong>. Sau đó tắt Wi-Fi/4G dùng 100% offline mãi mãi (toàn bộ app & dữ liệu nằm thẳng trong bộ nhớ iPhone).<br/><br/>
+          <strong>2. App Native <code>.ipa</code> (Swift + lưu tệp thật vào Files):</strong><br/>
+          Chạy GitHub Actions trên thư mục <code>ios_xcode/</code> để lấy tệp <code>eHUST_v2_unsigned.ipa</code> cài vào iPhone bằng SideStore/AltStore. Dữ liệu tự lưu vào <code>Trên iPhone → eHUST v2 → user_state.json</code>.
         </div>
         <div style="display:flex;gap:8px;margin-top:14px;">
           <button class="btn btn-primary" style="flex:1;" onclick="exportBackup()">⬇️ Xuất sao lưu JSON</button>
@@ -1236,6 +1329,8 @@
     // Boot
     loadLocalState();
     render();
+    checkOfflineCacheStatus().then(() => render());
+    loadDurableIdbFallback();
     syncFromDesktopBackend();
     setTimeout(() => {
       const sp = document.getElementById('splash');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ehust-v2-20262-v1';
+const CACHE_NAME = 'ehust-v2-20262-v1.2';
 const ASSETS = [
   './',
   './index.html',
