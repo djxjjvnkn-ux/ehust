@@ -82,7 +82,7 @@
     .hust-badge .big70 { font-size: 17px; font-weight: 900; letter-spacing: -0.5px; }
     .hust-badge .yr { font-size: 8px; opacity: 0.9; font-weight: 700; display: block; }
     .brand-txt h1 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
-    .brand-txt p { margin: 0; font-size: 11px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-txt p { margin: 0; font-size: 10.2px; opacity: 0.9; line-height: 1.25; }
     .icon-btn {
       width: 36px; height: 36px; border-radius: 50%; border: none;
       background: rgba(255,255,255,0.16); color: #fff;
@@ -374,6 +374,97 @@
     }
     .toast.show { opacity: 1; }
 
+
+    /* === eHUST Calendar Matrix (Multi-Week Grid: W22..W41 x T2..CN) === */
+    .cal-matrix-card {
+      background: #fff; border-radius: 16px; padding: 12px 10px 10px;
+      box-shadow: 0 2px 10px rgba(17,24,39,0.05); margin-bottom: 10px;
+      border: 1px solid rgba(229,231,235,0.85);
+    }
+    .cal-top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 10px; padding: 0 2px;
+    }
+    .cal-nav-arrow {
+      width: 32px; height: 32px; border-radius: 9px; border: none;
+      background: #F3F4F6; color: var(--navy); font-size: 18px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .cal-nav-arrow:active { background: #E5E7EB; transform: scale(0.95); }
+    .cal-nav-arrow:disabled { opacity: 0.35; pointer-events: none; }
+    .cal-range-select {
+      border: 1px solid var(--border); background: #fff; border-radius: 9px;
+      padding: 6px 10px; font-size: 13.5px; font-weight: 800; color: var(--navy);
+      text-align: center; cursor: pointer;
+    }
+    .cal-mode-btn {
+      border: 1px solid var(--border); background: #F9FAFB; color: var(--navy);
+      border-radius: 9px; padding: 6px 9px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cal-mode-btn.active { background: var(--hust-pink); color: var(--hust-red); border-color: #FCA5A5; }
+
+    .cal-grid-head {
+      display: grid; grid-template-columns: 44px repeat(7, 1fr); gap: 2px;
+      text-align: center; padding-bottom: 6px; border-bottom: 1px solid #F1F5F9;
+      margin-bottom: 4px;
+    }
+    .cal-grid-head span { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .cal-grid-head .wk-col-h { color: var(--hust-red); }
+
+    .cal-grid-body { display: flex; flex-direction: column; gap: 3px; }
+    .cal-wk-row {
+      display: grid; grid-template-columns: 44px repeat(7, 1fr); gap: 2px;
+      align-items: center; border-radius: 10px; padding: 2px 0;
+    }
+    .cal-wk-row.is-active-wk { background: #F8FAFC; }
+    .cal-wk-row.is-holiday { background: #FFFBEB; }
+    .cal-wk-row.is-midterm { background: #F5F3FF; }
+
+    .cal-wk-lbl {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); line-height: 1.1;
+      cursor: pointer; padding: 4px 2px; border-radius: 8px;
+    }
+    .cal-wk-lbl.active { color: var(--hust-red); }
+    .cal-wk-sub {
+      font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; margin-top: 2px;
+    }
+    .sub-tet { background: #FEF3C7; color: #B45309; }
+    .sub-gk { background: #EDE9FE; color: #6D28D9; }
+    .sub-tn { background: #FEE2E2; color: #991B1B; }
+
+    .cal-cell {
+      border: none; background: transparent; padding: 3px 1px; border-radius: 10px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: background 0.12s;
+    }
+    .cal-cell:active { background: #F1F5F9; }
+    .cal-num {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12.5px; font-weight: 700; color: #1F2937;
+      position: relative;
+    }
+    .cal-cell.is-off .cal-num { color: #6B7280; }
+    .cal-cell.has-tn .cal-num { box-shadow: inset 0 0 0 1.5px #DC2626; color: #991B1B; font-weight: 800; }
+    .cal-cell.is-holiday .cal-num { color: #B45309; opacity: 0.75; }
+    .cal-cell.selected .cal-num {
+      background: var(--navy); color: #fff; box-shadow: 0 3px 8px rgba(27,36,56,0.32);
+    }
+    .cal-cell.selected.is-off .cal-num { background: var(--teal); color: #fff; }
+    .cal-cell.selected.has-tn .cal-num { background: var(--hust-red); color: #fff; box-shadow: 0 3px 8px rgba(185,28,28,0.36); }
+    .cal-dots { display: flex; gap: 2.5px; height: 5px; align-items: center; justify-content: center; }
+    .cal-legend {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      margin-top: 8px; padding-top: 7px; border-top: 1px solid #F1F5F9;
+      font-size: 10.5px; color: var(--muted); font-weight: 600;
+    }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .tn-ring-ico {
+      width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #DC2626; display: inline-block;
+    }
+
     /* Desktop enhancements (>= 900px — inside Windows eHUST_v2.exe) */
     @media (min-width: 900px) {
       .desktop-sidebar { display: flex; }
@@ -479,7 +570,20 @@
 window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy xa","nameEn":"Long jumping","credits":0,"workload":"0(0-2-0-2)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":2,"start":"08:00","end":"09:00","period":"","sessionLabel":"Sáng","room":"SVD","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":6,"slMax":50,"noteOrig":"Nhảy xa -Lớp 02S","status":"Đăng ký","dept":"BGDTC","group":"official","priority":72,"tier":"PE","noteOp":"Thể chất bắt buộc (0 TC, điểm danh gắt)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"776530","pairId":"","code":"ME4509","name":"Xử lý ảnh","nameEn":"Image Processing","credits":0,"workload":"2(2-0-1-4)","type":"TN","needTN":"","system":"CT CHUẨN","mode":"Offline","day":2,"start":"09:20","end":"11:45","period":"","sessionLabel":"Sáng","room":"T-509","weeksRaw":"25,28,31,35,38","weeks":[25,28,31,35,38],"slDk":1,"slMax":16,"noteOrig":"ME4509.Nhom2","status":"Đăng ký","dept":"TCK","group":"official","priority":100,"tier":"TN","noteOp":"Thí nghiệm xoay vòng sáng T2 Nhà T — cấm bỏ buổi","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"776551","pairId":"","code":"ME3072","name":"Kỹ thuật đo","nameEn":"Measurement Techniques","credits":0,"workload":"2(2-0-1-4)","type":"TN","needTN":"","system":"CT CHUẨN","mode":"Offline","day":2,"start":"09:20","end":"11:45","period":"","sessionLabel":"Sáng","room":"T-405","weeksRaw":"26,29,33,36,39","weeks":[26,29,33,36,39],"slDk":1,"slMax":15,"noteOrig":"ME3072.Nhom12","status":"Đăng ký","dept":"TCK","group":"official","priority":100,"tier":"TN","noteOp":"Thí nghiệm xoay vòng sáng T2 Nhà T — cấm bỏ buổi","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"776635","pairId":"","code":"ME2203","name":"Nguyên lý máy","nameEn":"Theory of Machine and Mechanism","credits":0,"workload":"2(2-0-1-4)","type":"TN","needTN":"","system":"CT CHUẨN","mode":"Offline","day":2,"start":"09:20","end":"11:45","period":"","sessionLabel":"Sáng","room":"T-406","weeksRaw":"27,30,34,37,40","weeks":[27,30,34,37,40],"slDk":0,"slMax":18,"noteOrig":"ME2203.Nhom36","status":"Đăng ký","dept":"TCK","group":"official","priority":100,"tier":"TN","noteOp":"Thí nghiệm xoay vòng sáng T2 Nhà T — cấm bỏ buổi","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178993","pairId":"","code":"ME3072","name":"Kỹ thuật đo","nameEn":"Measurement Techniques","credits":2,"workload":"2(2-0-1-4)","type":"LT+BT","needTN":"TN","system":"CT CHUẨN","mode":"Offline","day":2,"start":"12:30","end":"14:00","period":"Tiết 1–2","sessionLabel":"Chiều","room":"D8-502","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":3,"slMax":65,"noteOrig":"Cơ điện tử-K69C","status":"Đăng ký","dept":"TCK","group":"official","priority":85,"tier":"CORE","noteOp":"Cùng tòa D8 cả chiều T2; nghỉ trưa 45p sau ca TN","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"179569","pairId":"","code":"MI1131","name":"Giải tích III","nameEn":"Calculus III","credits":3,"workload":"3(2-2-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Blend","day":2,"start":"14:10","end":"15:50","period":"Tiết 3–4","sessionLabel":"Chiều","room":"D8-102","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":12,"slMax":80,"noteOrig":"(Blend)-ĐTVT-K70C","status":"Đăng ký","dept":"KTTD","group":"official","priority":90,"tier":"CORE","noteOp":"3 TC — lớp Blend (chủ động theo dõi bài LMS)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178983","pairId":"","code":"ME3213","name":"Kỹ thuật lập trình trong CĐT","nameEn":"Progamming Engineering in Mechatronic","credits":3,"workload":"3(2-2-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Blend","day":2,"start":"16:00","end":"17:30","period":"Tiết 5–6","sessionLabel":"Chiều","room":"D8-405","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":1,"slMax":80,"noteOrig":"(Blend)-Cơ điện tử-K69C","status":"Đăng ký","dept":"TCK","group":"official","priority":90,"tier":"CORE","noteOp":"3 TC — lớp Blend; trọng tâm lập trình C/C++","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"179006","pairId":"","code":"ME2021","name":"Technical Writing and Presentation","nameEn":"Technical Writing and Presentation","credits":3,"workload":"3(2-2-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":3,"start":"06:45","end":"10:05","period":"Tiết 1–4","sessionLabel":"Sáng","room":"D7-301","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":4,"slMax":40,"noteOrig":"Cơ điện tử-K69S","status":"Đăng ký","dept":"TCK","group":"official","priority":88,"tier":"CORE","noteOp":"3 TC — gọn 1 buổi sáng T3 cả môn","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178951","pairId":"","code":"ME2203","name":"Nguyên lý máy","nameEn":"Theory of Machine and Mechanism","credits":2,"workload":"2(2-0-1-4)","type":"LT+BT","needTN":"TN","system":"CT CHUẨN","mode":"Blend","day":3,"start":"12:30","end":"14:00","period":"Tiết 1–2","sessionLabel":"Chiều","room":"TC-305","weeksRaw":"22,26,28,30,33,35,37,39","weeks":[22,26,28,30,33,35,37,39],"slDk":1,"slMax":80,"noteOrig":"(Blend)-Cơ khí-K70C","status":"Đăng ký","dept":"TCK","group":"official","priority":84,"tier":"CORE","noteOp":"2 TC — lớp Blend; chỉ học 8 tuần chẵn","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"774848","pairId":"","code":"PE2601","name":"Chạy","nameEn":"Running","credits":0,"workload":"0(0-2-0-2)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":3,"start":"14:10","end":"15:10","period":"","sessionLabel":"Chiều","room":"SVĐ 2","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":1,"slMax":50,"noteOrig":"Chạy -Lớp 12C","status":"Đăng ký","dept":"BGDTC","group":"official","priority":72,"tier":"PE","noteOp":"Thể chất bắt buộc (0 TC) — xong sạch Thứ 3 lúc 15:10!","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"179014","pairId":"","code":"ME4509","name":"Xử lý ảnh","nameEn":"Image Processing","credits":2,"workload":"2(2-0-1-4)","type":"LT+BT","needTN":"TN","system":"CT CHUẨN","mode":"Offline","day":5,"start":"07:30","end":"09:10","period":"Tiết 2–3","sessionLabel":"Sáng","room":"D9-403","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":17,"slMax":75,"noteOrig":"Cơ điện tử-K68S","status":"Đăng ký","dept":"TCK","group":"official","priority":92,"tier":"CORE","noteOp":"2 TC — duy nhất 1 lớp CT Chuẩn; sát AI/Thị giác","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"180858","pairId":"","code":"SSH1141","name":"Lịch sử Đảng cộng sản Việt Nam","nameEn":"History of Vietnamese Communist Party","credits":2,"workload":"2(2-0-0-4)","type":"LT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":5,"start":"09:20","end":"11:45","period":"Tiết 4–6","sessionLabel":"Sáng","room":"D9-401","weeksRaw":"22,26,28,30,33,35,37,39","weeks":[22,26,28,30,33,35,37,39],"slDk":0,"slMax":150,"noteOrig":"Khối kiến thức LLCT-K70S","status":"Đang xếp TKB","dept":"KML","group":"official","priority":78,"tier":"CORE","noteOp":"2 TC — LT tuần chẵn cùng D9-401; xong lúc 11:45, trống sạch 100% chiều Thứ 5!","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"180861","pairId":"180858","code":"SSH1141","name":"Lịch sử Đảng cộng sản Việt Nam","nameEn":"History of Vietnamese Communist Party","credits":0,"workload":"2(2-0-0-4)","type":"BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":5,"start":"09:20","end":"11:45","period":"Tiết 4–6","sessionLabel":"Sáng","room":"D9-401","weeksRaw":"25,27,29,31,34,36,38,40","weeks":[25,27,29,31,34,36,38,40],"slDk":3,"slMax":50,"noteOrig":"Khối kiến thức LLCT-K70S","status":"Đăng ký","dept":"KML","group":"official","priority":78,"tier":"CORE","noteOp":"BT tuần lẻ cùng D9-401; xong lúc 11:45, trống sạch 100% chiều Thứ 5!","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"774066","pairId":"","code":"PE2261","name":"Karatedo","nameEn":"Physical Education","credits":0,"workload":"0(0-2-0-2)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":6,"start":"06:45","end":"07:45","period":"","sessionLabel":"Sáng","room":"SVD","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":3,"slMax":50,"noteOrig":"Karatedo 1-Lớp 09S","status":"Đăng ký","dept":"BGDTC","group":"official","priority":72,"tier":"PE","noteOp":"Thể chất bắt buộc (0 TC) — môn chính thức duy nhất ngày Thứ 6!","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"176579","pairId":"","code":"IT3160","name":"Nhập môn Trí tuệ nhân tạo","nameEn":"Introduction to Artificial Intelligence","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"ELITECH","mode":"Offline","day":3,"start":"10:15","end":"11:45","period":"Tiết 5–6","sessionLabel":"Sáng","room":"D3-401","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":4,"slMax":125,"noteOrig":"**Việt Nhật K70 + Việt Pháp K70 -2-K70S","status":"Đăng ký","dept":"TCNTT","group":"audit_fixed","priority":65,"tier":"AUDIT_FIXED","noteOp":"Học ké cố định — 100% trực tiếp tiếng Việt, không Blend","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"177421","pairId":"","code":"MI2020","name":"Xác suất thống kê","nameEn":"Probability and Statistics","credits":0,"workload":"3(2-2-0-6)","type":"LT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":6,"start":"08:25","end":"10:05","period":"Tiết 3–4","sessionLabel":"Sáng","room":"D5-301","weeksRaw":"22,25-35,39-41","weeks":[22,25,26,27,28,29,30,31,32,33,34,35,39,40,41],"slDk":0,"slMax":160,"noteOrig":"Quản trị kinh doanh-K71S","status":"Đang xếp TKB","dept":"KTTD","group":"audit_fixed","priority":68,"tier":"AUDIT_FIXED","noteOp":"Học ké cố định — 100% trực tiếp tiếng Việt, lấp lỗ hổng XSTK","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178874","pairId":"178872","code":"MI2020","name":"Xác suất thống kê","nameEn":"Probability and Statistics","credits":0,"workload":"3(2-2-0-6)","type":"BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":6,"start":"10:15","end":"11:45","period":"Tiết 5–6","sessionLabel":"Sáng","room":"TC-403","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":4,"slMax":75,"noteOrig":"Cơ điện tử-K70S","status":"Đăng ký","dept":"KTTD","group":"audit_fixed","priority":58,"tier":"AUDIT_FIXED","noteOp":"Học ké cố định — BT đúng lớp Cơ điện tử K70S; xong nghỉ trưa 2h25p trước IT3190 (hoặc về nghỉ)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178818","pairId":"","code":"IT3190","name":"Nhập môn Học máy và khai phá dữ liệu","nameEn":"Introduction to Machine Learning and Data Mining","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":6,"start":"14:10","end":"17:30","period":"Tiết 3–6","sessionLabel":"Chiều","room":"D7-201","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":100,"noteOrig":"Khoa học máy tính-K70C","status":"Đăng ký","dept":"TCNTT","group":"audit_fixed","priority":66,"tier":"AUDIT_FIXED","noteOp":"Mở khóa sau khi rút ME2201 — học ké cố định lõi Học máy (100% trực tiếp, không Blend)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178808","pairId":"","code":"IT3040","name":"Kỹ thuật lập trình","nameEn":"Programming Techniques","credits":0,"workload":"2(2-0-1-4)","type":"LT+BT","needTN":"TN","system":"CT CHUẨN","mode":"Offline","day":4,"start":"06:45","end":"08:15","period":"Tiết 1–2","sessionLabel":"Sáng","room":"D9-101","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":3,"slMax":140,"noteOrig":"Khoa học máy tính-K70S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":20,"tier":"FLEX","noteOp":"Sáng T4 ưu tiên Deep Work ở nhà; ghé 1 buổi xin slide nếu cần","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178809","pairId":"","code":"IT3040","name":"Kỹ thuật lập trình","nameEn":"Programming Techniques","credits":0,"workload":"2(2-0-1-4)","type":"LT+BT","needTN":"TN","system":"CT CHUẨN","mode":"Offline","day":4,"start":"08:25","end":"10:05","period":"Tiết 3–4","sessionLabel":"Sáng","room":"D9-101","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":6,"slMax":140,"noteOrig":"Khoa học máy tính-K70S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":20,"tier":"FLEX","noteOp":"Ca 2 sáng T4; ưu tiên Deep Work ở nhà","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"176567","pairId":"","code":"IT3292","name":"Cơ sở dữ liệu","nameEn":"Database","credits":0,"workload":"2(2-0-0-4)","type":"LT+BT","needTN":"","system":"ELITECH","mode":"Offline","day":4,"start":"06:45","end":"08:15","period":"Tiết 1–2","sessionLabel":"Sáng","room":"D3-401","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":5,"slMax":110,"noteOrig":"**Việt Nhật K70 + Việt Pháp K70 -1-K70S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":18,"tier":"FLEX","noteOp":"Sáng T4; ghé xin slide CSDL nếu rảnh","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"176568","pairId":"","code":"IT3292","name":"Cơ sở dữ liệu","nameEn":"Database","credits":0,"workload":"2(2-0-0-4)","type":"LT+BT","needTN":"","system":"ELITECH","mode":"Offline","day":4,"start":"08:25","end":"10:05","period":"Tiết 3–4","sessionLabel":"Sáng","room":"D3-401","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":5,"slMax":110,"noteOrig":"**Việt Nhật K70 + Việt Pháp K70 -2-K70S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":18,"tier":"FLEX","noteOp":"Ca 2 sáng T4; ghé xin slide CSDL nếu rảnh","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"176569","pairId":"","code":"IT3292","name":"Cơ sở dữ liệu","nameEn":"Database","credits":0,"workload":"2(2-0-0-4)","type":"LT+BT","needTN":"","system":"ELITECH","mode":"Offline","day":4,"start":"10:15","end":"11:45","period":"Tiết 5–6","sessionLabel":"Sáng","room":"D3-401","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":3,"slMax":110,"noteOrig":"**Việt Nhật K70 + Việt Pháp K70 -3-K70S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":18,"tier":"FLEX","noteOp":"Ca 3 sáng T4; ghé xin slide CSDL nếu rảnh","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"181168","pairId":"","code":"ME5667","name":"Trí tuệ nhân tạo trong Robot","nameEn":"AI for Robotics","credits":0,"workload":"2(2-1-0-4)","type":"LT+BT","needTN":"","system":"KSCSDT","mode":"Offline","day":4,"start":"09:20","end":"11:45","period":"Tiết 4–6","sessionLabel":"Sáng","room":"Chờ phòng","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":2,"slMax":20,"noteOrig":"KSCS - Cơ điện tử-K70S","status":"Đăng ký","dept":"TCK","group":"flexible","priority":42,"tier":"FLEX","noteOp":"KSCS Cơ điện tử (20 SV) — tra phòng đầu kỳ để xin đề cương","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178806","pairId":"","code":"IT3170","name":"Thuật toán ứng dụng","nameEn":"Applied Algorithms","credits":0,"workload":"2(2-0-1-4)","type":"LT+BT","needTN":"TN","system":"CT CHUẨN","mode":"Offline","day":4,"start":"10:15","end":"11:45","period":"Tiết 5–6","sessionLabel":"Sáng","room":"D9-101","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":12,"slMax":140,"noteOrig":"KH máy tính - KT máy tính-K70S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":36,"tier":"FLEX","noteOp":"Xin bộ bài tập & test case thuật toán","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178851","pairId":"","code":"IT4906","name":"Tính toán tiến hóa","nameEn":"Evolutionary Computation","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":4,"start":"10:15","end":"11:45","period":"Tiết 5–6","sessionLabel":"Sáng","room":"TC-304","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":2,"slMax":65,"noteOrig":"Khoa học máy tính - MĐ3-K69S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":32,"tier":"FLEX","noteOp":"Cùng khóa K69; thuật toán tối ưu tiến hóa (có ca T6 10:15)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178851","pairId":"","code":"IT4906","name":"Tính toán tiến hóa","nameEn":"Evolutionary Computation","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":6,"start":"10:15","end":"11:45","period":"Tiết 5–6","sessionLabel":"Sáng","room":"TC-304","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":2,"slMax":65,"noteOrig":"Khoa học máy tính - MĐ3-K69S","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":32,"tier":"FLEX","noteOp":"Cùng khóa K69; thuật toán tối ưu tiến hóa (có ca T6 10:15)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"176508","pairId":"","code":"IT4210","name":"Hệ nhúng","nameEn":"Embedded Systems","credits":0,"workload":"3(3-0-1-6)","type":"LT+BT","needTN":"TN","system":"ELITECH","mode":"Offline","day":4,"start":"12:30","end":"14:55","period":"Tiết 1–3","sessionLabel":"Chiều","room":"D3-402","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":3,"slMax":70,"noteOrig":"**Việt Nhật K69-Việt Pháp K69-1-K69C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":38,"tier":"FLEX","noteOp":"Cùng khóa K69; bổ trợ lập trình nhúng C/C++","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178816","pairId":"","code":"IT3030","name":"Kiến trúc máy tính","nameEn":"Computer Architectures","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":4,"start":"12:30","end":"14:00","period":"Tiết 1–2","sessionLabel":"Chiều","room":"D9-404","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":6,"slMax":60,"noteOrig":"KH máy tính - KT máy tính-K70C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":30,"tier":"FLEX","noteOp":"Học CPU/Cache/RAM cho AI nhúng (có thêm ca T6 12:30 D7-201)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178816","pairId":"","code":"IT3030","name":"Kiến trúc máy tính","nameEn":"Computer Architectures","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":6,"start":"12:30","end":"14:00","period":"Tiết 1–2","sessionLabel":"Chiều","room":"D7-201","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":6,"slMax":60,"noteOrig":"KH máy tính - KT máy tính-K70C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":30,"tier":"FLEX","noteOp":"Học CPU/Cache/RAM cho AI nhúng (có thêm ca T6 12:30 D7-201)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178820","pairId":"","code":"IT2022","name":"Thống kê ứng dụng và quy hoạch thực nghiệm","nameEn":"Applied Statistics and Experimental Design","credits":0,"workload":"3(2-2-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":2,"start":"16:00","end":"17:30","period":"Tiết 5–6","sessionLabel":"Chiều","room":"D9-402","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":75,"noteOrig":"Khoa học máy tính -K70C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":28,"tier":"FLEX","noteOp":"Thống kê ứng dụng & quy hoạch thực nghiệm","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178820","pairId":"","code":"IT2022","name":"Thống kê ứng dụng và quy hoạch thực nghiệm","nameEn":"Applied Statistics and Experimental Design","credits":0,"workload":"3(2-2-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":4,"start":"12:30","end":"14:00","period":"Tiết 1–2","sessionLabel":"Chiều","room":"D9-402","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":75,"noteOrig":"Khoa học máy tính -K70C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":28,"tier":"FLEX","noteOp":"Thống kê ứng dụng & quy hoạch thực nghiệm","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178826","pairId":"","code":"IT3070","name":"Nguyên lý hệ điều hành","nameEn":"Operating Systems","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":4,"start":"14:10","end":"17:30","period":"Tiết 3–6","sessionLabel":"Chiều","room":"D9-101","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":5,"slMax":130,"noteOrig":"Kỹ thuật máy tính-K70C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":48,"tier":"FLEX_TOP","noteOp":"Ưu tiên #1 nhóm linh hoạt — lõi Linux / ROS 2 / FreeRTOS","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"177677","pairId":"","code":"IT3020","name":"Toán rời rạc","nameEn":"Discrete Mathematics","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":4,"start":"14:10","end":"17:30","period":"Tiết 3–6","sessionLabel":"Chiều","room":"D5-201","weeksRaw":"25-41","weeks":[25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41],"slDk":0,"slMax":140,"noteOrig":"KH máy tính 01,02,03-K71C","status":"Kết thúc ĐK","dept":"TCNTT","group":"flexible","priority":35,"tier":"FLEX","noteOp":"Nền logic, đồ thị, tổ hợp cho tư duy thuật toán","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178082","pairId":"","code":"ET4245","name":"Trí tuệ nhân tạo và ứng dụng","nameEn":"AI and Applications","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"ELITECH","mode":"Offline","day":4,"start":"14:10","end":"17:30","period":"Tiết 3–6","sessionLabel":"Chiều","room":"C7-119","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":45,"noteOrig":"Tài năng ĐTVT-K69C","status":"Đăng ký","dept":"TDDT","group":"flexible","priority":30,"tier":"FLEX","noteOp":"Tài năng ĐTVT K69 — góc nhìn AI gắn tín hiệu","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178821","pairId":"","code":"IT2022","name":"Thống kê ứng dụng và quy hoạch thực nghiệm","nameEn":"Applied Statistics and Experimental Design","credits":0,"workload":"3(2-2-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":4,"start":"14:10","end":"17:30","period":"Tiết 3–6","sessionLabel":"Chiều","room":"D9-402","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":75,"noteOrig":"Khoa học máy tính -K70C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":28,"tier":"FLEX","noteOp":"Ca chiều T4 Thống kê ứng dụng & QHTN","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178837","pairId":"","code":"IT4930","name":"Nhập môn Khoa học dữ liệu","nameEn":"Introduction to Data Science","credits":0,"workload":"2(2-1-0-4)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":4,"start":"15:05","end":"17:30","period":"Tiết 4–6","sessionLabel":"Chiều","room":"TC-301","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":5,"slMax":140,"noteOrig":"Khoa học máy tính-K69C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":45,"tier":"FLEX_TOP","noteOp":"Ưu tiên #2 nhóm linh hoạt — cùng K69, xin slide + notebook Python/ML","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"176509","pairId":"","code":"IT4210","name":"Hệ nhúng","nameEn":"Embedded Systems","credits":0,"workload":"3(3-0-1-6)","type":"LT+BT","needTN":"TN","system":"ELITECH","mode":"Offline","day":4,"start":"15:05","end":"17:30","period":"Tiết 4–6","sessionLabel":"Chiều","room":"D3-402","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":70,"noteOrig":"**Việt Nhật K69-Việt Pháp K69-2-K69C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":38,"tier":"FLEX","noteOp":"Ca 2 chiều T4 Hệ nhúng cùng khóa K69","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"181170","pairId":"","code":"IT5415","name":"Học máy đa thể thức","nameEn":"Multimodal Machine Learning","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"KSCSDT","mode":"Offline","day":4,"start":"18:00","end":"21:00","period":"","sessionLabel":"Tối","room":"Chờ phòng","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":80,"noteOrig":"KSCS Gen AI - K70","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":26,"tier":"FLEX","noteOp":"KSCS Gen AI — tránh phá giờ xả não 21:30 nếu ở muộn","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"181176","pairId":"","code":"IT5428","name":"AI tạo sinh trong tin sinh học, y học và chăm sóc sức khỏe","nameEn":"Generative AI in BioInformatics, Medicine and Healthcare","credits":0,"workload":"2(2-1-0-4)","type":"LT+BT","needTN":"","system":"KSCSDT","mode":"Offline","day":7,"start":"09:20","end":"11:45","period":"Tiết 4–6","sessionLabel":"Sáng","room":"Chờ phòng","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":80,"noteOrig":"KSCS Gen AI - K70","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":24,"tier":"FLEX","noteOp":"KSCS Gen AI — gần hướng Y sinh ROAB Lab (tra phòng đầu kỳ)","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"181173","pairId":"","code":"IT5431","name":"Xây dựng Chatbot và các hệ thống hỏi đáp với AI tạo sinh","nameEn":"Chatbot and QA System Development with Generative AI","credits":0,"workload":"2(2-1-0-4)","type":"LT+BT","needTN":"","system":"KSCSDT","mode":"Offline","day":7,"start":"15:05","end":"17:30","period":"Tiết 4–6","sessionLabel":"Chiều","room":"Chờ phòng","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":80,"noteOrig":"KSCS Gen AI - K70","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":22,"tier":"FLEX","noteOp":"KSCS Gen AI — chỉ ghé xin đề cương nếu thật rảnh","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"181172","pairId":"","code":"IT5433","name":"Phát triển phần mềm sử dụng các mô hình ngôn ngữ lớn","nameEn":"Software Development using Large Language Models","credits":0,"workload":"2(2-1-0-4)","type":"LT+BT","needTN":"","system":"KSCSDT","mode":"Offline","day":8,"start":"09:20","end":"11:45","period":"Tiết 4–6","sessionLabel":"Sáng","room":"Chờ phòng","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":80,"noteOrig":"KSCS Gen AI - K70","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":32,"tier":"FLEX","noteOp":"KSCS Gen AI — phát triển phần mềm dùng LLM","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"181174","pairId":"","code":"IT5423","name":"Huấn luyện song song phân tán","nameEn":"Distributed and Parallel Training","credits":0,"workload":"2(2-1-0-4)","type":"LT+BT","needTN":"","system":"KSCSDT","mode":"Offline","day":8,"start":"12:30","end":"14:55","period":"Tiết 1–3","sessionLabel":"Chiều","room":"Chờ phòng","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":80,"noteOrig":"KSCS Gen AI - K70","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":40,"tier":"FLEX_TOP","noteOp":"Đáng xin tài liệu nhất cuối tuần — phục vụ cụm A100 sau này","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"181171","pairId":"","code":"IT5416","name":"Phát triển trí tuệ nhân tạo đáng tin cậy","nameEn":"Trustworthy AI","credits":0,"workload":"2(2-1-0-4)","type":"LT+BT","needTN":"","system":"KSCSDT","mode":"Offline","day":8,"start":"15:05","end":"17:30","period":"Tiết 4–6","sessionLabel":"Chiều","room":"Chờ phòng","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":80,"noteOrig":"KSCS Gen AI - K70","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":22,"tier":"FLEX","noteOp":"KSCS Gen AI — AI đáng tin cậy","lecturer":"Chưa cập nhật","semester":"20262"},{"id":"178838","pairId":"","code":"IT4653","name":"Học sâu và ứng dụng","nameEn":"Deep Learning and Applications","credits":0,"workload":"3(3-1-0-6)","type":"LT+BT","needTN":"","system":"CT CHUẨN","mode":"Offline","day":6,"start":"15:05","end":"17:30","period":"Tiết 4–6","sessionLabel":"Chiều","room":"TC-304","weeksRaw":"22,25-31,33-40","weeks":[22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40],"slDk":0,"slMax":70,"noteOrig":"Khoa học máy tính-K69C","status":"Đăng ký","dept":"TCNTT","group":"flexible","priority":46,"tier":"FLEX_TOP","noteOp":"Cùng khóa K69; trùng giờ IT3190 — ghé 1–2 buổi xin slide/repo Deep Learning nếu cần","lecturer":"Chưa cập nhật","semester":"20262"}];
 </script>
   <script>
-    const WEEKS = [22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41];
+    const WEEKS = [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41];
+    const WEEK_META = {
+      22: { tag: 'Mở đầu', cls: '', note: 'Tuần mở đầu học kỳ 2026.2 (trước nghỉ Tết — chưa có ca TN)' },
+      23: { tag: 'Tết', cls: 'sub-tet', holiday: true, note: 'Tuần nghỉ Tết Nguyên Đán — toàn bộ lớp nghỉ' },
+      24: { tag: 'Tết', cls: 'sub-tet', holiday: true, note: 'Tuần nghỉ Tết Nguyên Đán — toàn bộ lớp nghỉ' },
+      32: { tag: 'Thi GK', cls: 'sub-gk', midterm: true, note: 'Tuần thi Giữa kỳ 2026.2 (lớp chuẩn nghỉ lý thuyết)' },
+      41: { tag: 'Cuối', cls: '', note: 'Tuần kết thúc / dự trữ học kỳ 2026.2' }
+    };
+    const MATRIX_BLOCKS = [
+      { label: 'Tuần 22 – 26 (Mở đầu & Tết)', weeks: [22, 23, 24, 25, 26] },
+      { label: 'Tuần 27 – 31 (Giai đoạn 1)', weeks: [27, 28, 29, 30, 31] },
+      { label: 'Tuần 32 – 36 (Thi GK & GĐ 2)', weeks: [32, 33, 34, 35, 36] },
+      { label: 'Tuần 37 – 41 (Về đích)', weeks: [37, 38, 39, 40, 41] }
+    ];
     const DAYS = [
       { d: 2, en: 'Mo', vi: 'T2', full: 'Thứ 2', off: false },
       { d: 3, en: 'Tu', vi: 'T3', full: 'Thứ 3', off: false },
@@ -489,7 +593,8 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
       { d: 7, en: 'Sa', vi: 'T7', full: 'Thứ 7', off: true },
       { d: 8, en: 'Su', vi: 'CN', full: 'Chủ nhật', off: true },
     ];
-    const STORAGE_KEY = 'ehust_v2_20262_state_v12';
+    const STORAGE_KEY = 'ehust_v2_20262_state_v13';
+    const LEGACY_KEYS = ['ehust_v2_20262_state_v12', 'ehust_v2_20262_state_v1'];
 
     const BASE_DATA = (window.EHUST_DATA || []).map((item, idx) => ({
       ...item,
@@ -502,6 +607,7 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
       week: 25,              // default Tuần 25 (đủ TN xoay vòng)
       day: 2,                // 2..8
       filter: 'fixed',       // fixed (>50) | all | official | audit_fixed | flexible
+      matrixMode: 'block',   // block (5 tuần giống eHUST) | all (cả 20 tuần 22-41)
       search: '',
       edits: {},             // uid -> { lecturer, room, note }
       attendance: {},        // `${uid}_w${week}` -> 'present' | 'absent'
@@ -569,7 +675,8 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
       }
       // 2. Fallback to localStorage
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) { for (const lk of LEGACY_KEYS) { const lr = localStorage.getItem(lk); if (lr) { raw = lr; break; } } }
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed, student: { ...state.student, ...(parsed.student || {}) } };
@@ -744,6 +851,139 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
+
+    function weekLabel(w) {
+      const m = WEEK_META[w];
+      if (!m) return 'Tuần ' + w;
+      if (m.holiday) return 'Tuần ' + w + ' (Nghỉ Tết)';
+      if (m.midterm) return 'Tuần ' + w + ' (Thi Giữa kỳ)';
+      return 'Tuần ' + w;
+    }
+
+    function getBlockIndexForWeek(w) {
+      const idx = MATRIX_BLOCKS.findIndex(b => b.weeks.includes(w));
+      return idx >= 0 ? idx : 0;
+    }
+
+    function setMatrixBlock(blockIdx) {
+      const b = MATRIX_BLOCKS[Math.max(0, Math.min(MATRIX_BLOCKS.length - 1, blockIdx))];
+      if (!b) return;
+      if (!b.weeks.includes(state.week)) {
+        state.week = b.weeks[0];
+      }
+      saveState();
+      render();
+    }
+
+    function stepMatrixBlock(delta) {
+      const cur = getBlockIndexForWeek(state.week);
+      const next = Math.max(0, Math.min(MATRIX_BLOCKS.length - 1, cur + delta));
+      if (next !== cur) {
+        state.week = MATRIX_BLOCKS[next].weeks[0];
+        saveState();
+        render();
+      }
+    }
+
+    function selectMatrixCell(w, d) {
+      state.week = w;
+      state.day = d;
+      saveState();
+      render();
+    }
+
+    function toggleMatrixMode() {
+      state.matrixMode = state.matrixMode === 'all' ? 'block' : 'all';
+      saveState();
+      render();
+    }
+
+    function renderCalendarMatrix(flt) {
+      const blockIdx = getBlockIndexForWeek(state.week);
+      const rowsWeeks = state.matrixMode === 'all' ? WEEKS : MATRIX_BLOCKS[blockIdx].weeks;
+
+      return `
+        <div class="cal-matrix-card">
+          <div class="cal-top-bar">
+            ${state.matrixMode === 'block' ? `
+              <button class="cal-nav-arrow" ${blockIdx === 0 ? 'disabled' : ''} onclick="stepMatrixBlock(-1)">‹</button>
+              <select class="cal-range-select" style="flex:1;max-width:215px;" onchange="setMatrixBlock(Number(this.value))">
+                ${MATRIX_BLOCKS.map((b, i) => `<option value="${i}" ${i === blockIdx ? 'selected' : ''}>${b.label}</option>`).join('')}
+              </select>
+              <button class="cal-nav-arrow" ${blockIdx === MATRIX_BLOCKS.length - 1 ? 'disabled' : ''} onclick="stepMatrixBlock(1)">›</button>
+            ` : `
+              <div style="font-size:13.5px;font-weight:800;color:var(--navy);padding-left:4px;">Ma trận cả kỳ: Tuần 22 – 41</div>
+            `}
+            <button class="cal-mode-btn ${state.matrixMode === 'all' ? 'active' : ''}" onclick="toggleMatrixMode()">
+              ${state.matrixMode === 'all' ? '5 tuần' : 'Cả 20 tuần'}
+            </button>
+          </div>
+
+          <div style="margin-bottom:6px;">${renderFilterRow()}</div>
+
+          <div class="cal-grid-head">
+            <span class="wk-col-h">Tuần</span>
+            ${DAYS.map(d => `<span>${d.en}</span>`).join('')}
+          </div>
+
+          <div class="cal-grid-body">
+            ${rowsWeeks.map(w => {
+              const wm = WEEK_META[w] || {};
+              const isCurWk = w === state.week;
+              // Check if week has any TN lab on Monday
+              const tnClass = BASE_DATA.find(x => x.tier === 'TN' && x.weeks.includes(w));
+              let subTag = '';
+              if (wm.holiday) subTag = '<span class="cal-wk-sub sub-tet">Tết</span>';
+              else if (wm.midterm) subTag = '<span class="cal-wk-sub sub-gk">GK</span>';
+              else if (tnClass) subTag = `<span class="cal-wk-sub sub-tn">${tnClass.room}</span>`;
+
+              const rowCls = (isCurWk ? 'is-active-wk ' : '') + (wm.holiday ? 'is-holiday ' : '') + (wm.midterm ? 'is-midterm ' : '');
+              return `
+                <div class="cal-wk-row ${rowCls}">
+                  <div class="cal-wk-lbl ${isCurWk ? 'active' : ''}" onclick="selectMatrixCell(${w}, state.day)">
+                    <span>W${w}</span>
+                    ${subTag}
+                  </div>
+                  ${DAYS.map(d => {
+                    const list = BASE_DATA.filter(it => it.day === d.d && it.weeks.includes(w) && matchesFilter(it, flt));
+                    const hasOff = list.some(x => x.group === 'official');
+                    const hasTN = list.some(x => x.tier === 'TN');
+                    const hasAud = list.some(x => x.group === 'audit_fixed');
+                    const hasFlx = list.some(x => x.group === 'flexible');
+                    const isSel = (w === state.week && d.d === state.day);
+                    const cellCls = [
+                      'cal-cell',
+                      d.off ? 'is-off' : '',
+                      hasTN ? 'has-tn' : '',
+                      wm.holiday ? 'is-holiday' : '',
+                      isSel ? 'selected' : ''
+                    ].join(' ');
+                    return `
+                      <button class="${cellCls}" onclick="selectMatrixCell(${w}, ${d.d})">
+                        <span class="cal-num">${d.vi}</span>
+                        <span class="cal-dots">
+                          ${hasOff ? '<span class="dot dot-off"></span>' : ''}
+                          ${hasAud ? '<span class="dot dot-aud"></span>' : ''}
+                          ${hasFlx ? '<span class="dot dot-flx"></span>' : ''}
+                        </span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="cal-legend">
+            <span><i class="dot dot-off"></i>Chính thức</span>
+            <span><i class="tn-ring-ico"></i>Có TN (100đ)</span>
+            <span><i class="dot dot-aud"></i>Học ké lõi</span>
+            <span><i class="dot dot-flx"></i>Linh hoạt</span>
+          </div>
+        </div>
+      `;
+    }
+
     function renderDayStrip(week, activeDay, flt) {
       return `
         <div class="day-strip">
@@ -796,7 +1036,7 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
               <div class="hust-badge"><span class="big70">70</span><span class="yr">1956–2026</span></div>
               <div class="brand-txt">
                 <h1>Đại học Bách khoa Hà Nội</h1>
-                <p>Hanoi University of Science and Technology • HK 2026.2</p>
+                <p>Hanoi University of Science &amp; Technology • HK 2026.2</p>
               </div>
             </div>
             <button class="icon-btn" title="Đồng bộ / Thông báo" onclick="openSyncModal()">🔔</button>
@@ -848,14 +1088,14 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
             <div class="week-card-head">
               <div>
                 <h3>Lịch học tuần ${state.week} <span style="font-weight:600;color:#6B7280;font-size:12.5px;">(HK 2026.2)</span></h3>
-                <p>${dObj.full} có ${dayClasses.length} lịch học ${dObj.off ? '• Ngày nghỉ Deep Work' : ''}</p>
+                <p>${(WEEK_META[state.week] && WEEK_META[state.week].holiday) ? 'Nghỉ Tết Nguyên Đán — 0 lịch học' : (dObj.full + ' có ' + dayClasses.length + ' lịch học' + (dObj.off ? ' • Ngày nghỉ Deep Work' : ''))}</p>
               </div>
               <button class="btn btn-secondary" style="padding:7px 10px;font-size:12px;" onclick="switchView('schedule')">Mở TKB 📅</button>
             </div>
             <div class="week-bar">
               <button class="week-nav-btn" onclick="stepWeek(-1)">‹</button>
               <select class="week-select" onchange="setWeek(Number(this.value))">
-                ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>Tuần ${w}</option>`).join('')}
+                ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>${weekLabel(w)}</option>`).join('')}
               </select>
               <button class="week-nav-btn" onclick="stepWeek(1)">›</button>
             </div>
@@ -898,25 +1138,22 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
 
       const list = getClassesFor(state.week, state.day, state.filter);
       const dObj = dayInfo(state.day);
+      const wm = WEEK_META[state.week] || {};
+      const badgeTxt = wm.holiday ? 'Nghỉ Tết' : (wm.midterm ? 'Tuần Thi GK' : (dObj.off ? 'Ngày nghỉ' : 'Ngày lên trường'));
+      const emptyHint = wm.holiday
+        ? 'Tuần ' + state.week + ' là tuần <strong>Nghỉ Tết Nguyên Đán</strong> (toàn trường nghỉ).'
+        : (wm.midterm
+            ? 'Tuần 32 là <strong>Tuần thi Giữa kỳ</strong> (các lớp chuẩn nghỉ lý thuyết).'
+            : 'Thử đổi bộ lọc sang "Tất cả" để xem các lớp học ké linh hoạt (≤50đ).');
       return `
-        <div class="card" style="padding:12px;">
-          <div class="week-bar">
-            <button class="week-nav-btn" onclick="stepWeek(-1)">‹</button>
-            <select class="week-select" onchange="setWeek(Number(this.value))">
-              ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>Tuần ${w} (HK 2026.2)</option>`).join('')}
-            </select>
-            <button class="week-nav-btn" onclick="stepWeek(1)">›</button>
-          </div>
-          ${renderFilterRow()}
-          ${renderDayStrip(state.week, state.day, state.filter)}
-        </div>
+        ${renderCalendarMatrix(state.filter)}
         <div class="summary-line">
           <span>Bạn có ${list.length} lịch học — ${dObj.full}, Tuần ${state.week}</span>
-          <span class="summary-badge">${dObj.off ? 'Ngày nghỉ' : 'Ngày lên trường'}</span>
+          <span class="summary-badge">${badgeTxt}</span>
         </div>
         ${list.length
           ? list.map(it => renderClassCard(it, state.week)).join('')
-          : `<div class="empty-state">Không có lịch học vào <strong>${dObj.full} — Tuần ${state.week}</strong>.<br/><span style="font-size:12px;">Thử đổi bộ lọc sang "Tất cả" để xem các lớp học ké linh hoạt (≤50đ).</span></div>`
+          : `<div class="empty-state">Không có lịch học vào <strong>${dObj.full} — Tuần ${state.week}</strong>.<br/><span style="font-size:12px;">${emptyHint}</span></div>`
         }
       `;
     }
@@ -927,7 +1164,7 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
           <div class="week-bar">
             <button class="week-nav-btn" onclick="stepWeek(-1)">‹</button>
             <select class="week-select" onchange="setWeek(Number(this.value))">
-              ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>Toàn tuần ${w} (T2–CN)</option>`).join('')}
+              ${WEEKS.map(w => `<option value="${w}" ${w === state.week ? 'selected' : ''}>Toàn ${weekLabel(w)} (T2–CN)</option>`).join('')}
             </select>
             <button class="week-nav-btn" onclick="stepWeek(1)">›</button>
           </div>
@@ -960,14 +1197,14 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
     }
 
     function renderMatrix() {
-      const mWeeks = [22,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40];
+      const mWeeks = [22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41];
       const has = (id, w) => {
         const it = BASE_DATA.find(x => x.id === id);
         return it && it.weeks.includes(w);
       };
       return `
         <div class="card">
-          <h3 class="section-title">Bản đồ Xoay vòng Thí nghiệm & Lớp Cách tuần (Tuần 22 & 25–40)</h3>
+          <h3 class="section-title">Bản đồ Xoay vòng Theo Tuần (Đủ 20 tuần liên tục 22 → 41)</h3>
           <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 10px;">Bấm vào bất kỳ tuần nào để nhảy thẳng sang lịch tuần đó.</p>
           <div style="overflow-x:auto;">
             <table class="matrix-table">
@@ -986,9 +1223,12 @@ window.EHUST_DATA = [{"id":"774875","pairId":"","code":"PE2801","name":"Nhảy x
                   if (has('776530', w)) t2 = '<span class="pill-mini" style="background:#FEE2E2;color:#991B1B;">ME4509 TN • T-509</span>';
                   else if (has('776551', w)) t2 = '<span class="pill-mini" style="background:#FEF3C7;color:#92400E;">ME3072 TN • T-405</span>';
                   else if (has('776635', w)) t2 = '<span class="pill-mini" style="background:#E0E7FF;color:#3730A3;">ME2203 TN • T-406</span>';
-                  const t3 = has('178951', w) ? 'ME2203 Blend' : '<span style="color:#9CA3AF;">Trống</span>';
-                  const t5s = has('180858', w) ? 'SSH1141 <strong>LT</strong>' : 'SSH1141 <strong>BT</strong>';
-                  const t5t = '<span style="color:#0F766E;font-weight:700;">Trống sạch T5C • T6C ké IT3190</span>';
+                  const isTet = (w === 23 || w === 24);
+                  const isGk = (w === 32);
+                  const isEnd = (w === 41);
+                  const t3 = isTet ? '<span style="color:#B45309;font-weight:700;">Nghỉ Tết</span>' : (isGk ? '<span style="color:#6D28D9;font-weight:700;">Thi GK</span>' : (has('178951', w) ? 'ME2203 Blend' : '<span style="color:#9CA3AF;">Trống</span>'));
+                  const t5s = isTet ? '<span style="color:#B45309;">Nghỉ Tết</span>' : (isGk ? '<span style="color:#6D28D9;">Thi GK</span>' : (isEnd ? '<span style="color:#9CA3AF;">Kết thúc</span>' : (has('180858', w) ? 'SSH1141 <strong>LT</strong>' : 'SSH1141 <strong>BT</strong>')));
+                  const t5t = isTet ? '<span style="color:#B45309;font-weight:700;">Nghỉ Tết Nguyên Đán</span>' : (isGk ? '<span style="color:#6D28D9;font-weight:700;">Tuần thi Giữa kỳ</span>' : (isEnd ? '<span style="color:#6B7280;">Dự trữ (MI2020 LT)</span>' : '<span style="color:#0F766E;font-weight:700;">Trống sạch T5C • T6C ké IT3190</span>'));
                   return `<tr class="${w === state.week ? 'cur-wk' : ''}" style="cursor:pointer;" onclick="setWeek(${w});switchView('schedule')">
                     <td><strong>W${w}</strong></td><td>${t2}</td><td>${t3}</td><td>${t5s}</td><td>${t5t}</td>
                   </tr>`;

@@ -1,4 +1,4 @@
-# eHUST v2 (v1.2 — Chốt 17 TC) — Bản Windows (.EXE) & iPhone 100% Offline — Học kỳ 2026.2
+# eHUST v2 (v1.3 — Đủ tuần 22–41 & Ma trận Lịch giống eHUST) — Bản Windows (.EXE) & iPhone 100% Offline — Học kỳ 2026.2
 
 Trọn bộ ứng dụng thời khóa biểu **eHUST v2** (giao diện 70 năm HUST 1956–2026, hiển thị **Thứ & Tuần 22, 25–41**, tích hợp đầy đủ **14 lớp chính thức / 17 TC + 4 lớp học ké cố định (IT3160, MI2020 LT/BT, IT3190) + 24 lớp linh hoạt**, bảng TN xoay vòng, điểm danh & ghi chú).
 
@@ -16,8 +16,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 2. Mở link đó **đúng 1 lần duy nhất** trên **Safari** iPhone → bấm **Chia sẻ (↑) → Thêm vào Màn hình chính**.
 3. Sau bước này, Service Worker đã tải và **lưu toàn bộ mã nguồn + dữ liệu + icon vào bộ nhớ iPhone** (`CacheStorage + IndexedDB + localStorage`). Bạn có thể **tắt Wi-Fi/4G hoàn toàn**, mở icon đỏ eHUST ngoài màn hình chính dùng mượt mãi mãi, không bao giờ bị Apple khóa sau 7 ngày.
 
-### Cách 2 (Không cần web, gửi thẳng vào máy ngay lập tức): Tệp đơn `eHUST_v2_iPhone_Offline_v1.2.html`
-- Gửi duy nhất 1 tệp **`eHUST_v2_iPhone_Offline_v1.2.html`** (đã nhúng toàn bộ dữ liệu + icon vào bên trong) sang iPhone → chọn **Lưu vào Tệp → Trên iPhone**.
+### Cách 2 (Không cần web, gửi thẳng vào máy ngay lập tức): Tệp đơn `eHUST_v2_iPhone_Offline_v1.3.html`
+- Gửi duy nhất 1 tệp **`eHUST_v2_iPhone_Offline_v1.3.html`** (đã nhúng toàn bộ dữ liệu + icon vào bên trong) sang iPhone → chọn **Lưu vào Tệp → Trên iPhone**.
 - Tắt mạng hoàn toàn, mở trực tiếp trong ứng dụng **Tệp (Files)** để tra cứu mọi tuần, thứ, phòng học và bản đồ TN xoay vòng.
 
 ### Cách 3 (App `.ipa` Native Swift thật cài vào máy, lưu dữ liệu ra `user_state.json`):
